@@ -1,0 +1,33 @@
+; Installs OpenInstaller with itself.  Start it from the main drawer:
+;   build/Installer SCRIPT examples/Install-OpenInstaller APPNAME OpenInstaller
+
+(set #old "C:Installer")
+
+(if (< (/ (getversion) 65536) 39)
+    (abort "OpenInstaller needs AmigaOS 3.1 or newer."))
+
+(message "This copies the OpenInstaller program to C:, where installation "
+         "scripts expect it.\n\nAn existing C:Installer is kept as "
+         "C:Installer.old."
+         (all))
+
+(complete 20)
+
+(if (and (exists #old (noreq)) (not (exists "C:Installer.old" (noreq))))
+    (rename #old "C:Installer.old"
+        (prompt "Keep the present Installer as C:Installer.old?")
+        (help @rename-help)
+        (confirm)))
+
+(complete 50)
+
+(copyfiles
+    (prompt "Copying the program.")
+    (help @copyfiles-help)
+    (source "build/Installer")
+    (newname "Installer")
+    (dest "C:")
+    (confirm))
+
+(complete 100)
+(exit "OpenInstaller is now installed as C:Installer." (quiet))

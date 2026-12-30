@@ -1,0 +1,18 @@
+@@ getenvnl
+<68020
+> 6 
+<68020> 1
+@@ getenvnonl
+<68020> 5
+@@ getenvmulti
+<68020
+abc
+
+> 11
+@@ getenvnone
+<>
+@@ substrneg
+<> <> <> <> <> <lo>
+@@ runenv
+bar bar2 
+System: 68020 (INST: Cache)

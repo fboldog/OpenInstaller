@@ -1,0 +1,122 @@
+@@ v1
+(debug (getversion "HOST:v1"))
+@@ v2
+(debug (getversion "HOST:v2"))
+@@ v3
+(debug (getversion "HOST:v3"))
+@@ v4
+(debug (getversion "HOST:v4"))
+@@ vno
+(debug (getversion "HOST:nofile"))
+@@ vos
+(debug (getversion))
+@@ vinst
+(debug @installer-version)
+@@ run1
+(debug (run "C:List >NIL: T:") (run "C:List >NIL: T:nope") @ioerr)
+@@ run2
+(debug (run "nocommandhere") @ioerr)
+@@ run3
+(debug (run "C:echo hi"))
+@@ exec
+(debug (execute "HOST:scr" "a b") (execute "HOST:scr a b"))
+@@ assign
+(debug (makeassign "FOO" "T:") (getassign "FOO") (makeassign "FOO") (getassign "FOO") (getenv "nope") "|")
+@@ assignbad
+(debug (makeassign "FOO" "T:nonono"))
+@@ startup
+(debug (startup "MyApp" (prompt "p") (help "h") (command "assign foo: T:\n") (command "echo a" " b")))
+(startup "MyApp2" (prompt "p") (help "h") (command "echo x"))
+(startup "MyApp" (prompt "p") (help "h") (command "echo new"))
+(run "C:Copy SYS:S/user-startup HOST:out2")
+@@ startup1
+(startup "MyApp" (prompt "p") (help "h") (command "assign foo: T:\n") (command "echo a" " b"))
+(run "C:Copy SYS:S/user-startup HOST:out2")
+@@ icon1
+(iconinfo (dest "SYS:Prefs") (getstack "st1") (getposition "px" "py") (getdefaulttool "dt"))
+(debug st1 px py dt)
+@@ icon2
+(tooltype (dest "SYS:Prefs") (settooltype "foo" "bar") (settooltype "NUL" "") (setstack 9999) (setposition 11 22))
+(iconinfo (dest "SYS:Prefs") (gettooltype "FOO" "tt1") (gettooltype "NUL" "tt2") (gettooltype "NAH" "tt3") (getposition "px" "py"))
+(debug tt1 "|" tt2 "|" tt3 "|" px py)
+@@ trap1
+(debug (trap 1 (copyfiles (source "HOST:nofile") (dest "T:"))) @error-msg @ioerr)
+@@ trap2
+(debug (trap 2 (copyfiles (source "HOST:nofile") (dest "T:"))) @error-msg @ioerr)
+@@ trap0
+(debug (trap 0 (copyfiles (source "HOST:nofile") (dest "T:"))) @error-msg @ioerr)
+@@ trap16
+(debug (trap 16 (copyfiles (source "HOST:nofile") (dest "T:"))) @error-msg @ioerr)
+@@ trapab
+(debug (trap 1 (abort "foo" "bar")) @error-msg)
+@@ trapab2
+(debug (trap 2 (abort "foo" "bar")) @error-msg)
+@@ trapdiv
+(debug (trap 31 (/ 1 0)) @error-msg)
+@@ trapok
+(debug (trap 31 (set a 5)))
+@@ trapsel
+(debug (trap 31 (select 9 1 2)) (select 9 1 2) @error-msg)
+@@ trapex
+(debug (trap 31 (exit "x" (quiet))))
+@@ ren
+(textfile (dest "T:a") (append "x"))
+(debug (rename "T:a" "T:b") (rename "T:zz" "T:c") (delete "T:b") (exists "T:b") (makedir "T:d/e") (delete "T:d") (exists "T:d") (delete "T:d" (all)) (exists "T:d"))
+@@ delall
+(textfile (dest "T:d1/a") (append "x"))
+(makedir "T:q/r")(textfile (dest "T:q/a1") (append "x"))(textfile (dest "T:q/r/a2") (append "x"))
+(debug (delete "T:q/a#?" (all)) (exists "T:q/a1") (exists "T:q/r/a2") (exists "T:q/r"))
+@@ cplib
+(debug (copylib (source "HOST:v2") (dest "T:l")) (copylib (source "HOST:v1") (dest "T:l") (newname "v2")) (getversion "T:l/v2")  (copylib (source "HOST:v2") (dest "T:l")) (getversion "T:l/v2") (copylib (source "HOST:v3") (dest "T:l")))
+@@ cplib2
+(debug (copylib (source "HOST:v3") (dest "T:l")) (exists "T:l/v3") (copylib (source "HOST:v3") (dest "T:l")))
+@@ cpdir
+(debug (copyfiles (source "SYS:Prefs") (dest "T:p") (all)) (exists "T:p") (exists "T:p/Env-Archive"))
+(foreach "T:p" "#?" (debug @each-name @each-type))
+@@ cppat
+(debug (copyfiles (source "HOST:") (dest "T:p") (pattern "s1#?") (infos)))
+(foreach "T:p" "#?" (debug @each-name @each-type))
+@@ cpch
+(debug (copyfiles (source "HOST:") (dest "T:p") (choices "s1" "v2")))
+(foreach "T:p" "#?" (debug @each-name @each-type))
+@@ cpnone
+(debug (copyfiles (source "HOST:") (dest "T:p")))
+(foreach "T:p" "#?" (debug @each-name @each-type))
+@@ cpprot
+(copyfiles (source "HOST:v1") (dest "T:"))(protect "T:v1" "-d")
+(debug (copyfiles (source "HOST:v1") (dest "T:") (optional "nofail")) (copyfiles (source "HOST:v1") (dest "T:") (optional "oknodelete")) (copyfiles (source "HOST:v1") (dest "T:") (optional "force")) (protect "T:v1"))
+@@ cpprot2
+(copyfiles (source "HOST:v1") (dest "T:"))(protect "T:v1" "-d")
+(debug (trap 31 (copyfiles (source "HOST:v1") (dest "T:"))) @error-msg)
+@@ lazy
+(debug (and 0 (set q 1)) q (or 1 (set r 1)) r)
+@@ esc
+(debug "a\tb\qc\x41\101\\" 'it"s' "x
+y" "a\
+b")
+@@ undef
+(debug foo-bar (+ nn 1) (cat nn "x") (strlen nn))
+@@ unproc
+(debug (trap 31 (P_NONE 1)) @error-msg)
+@@ varfmt
+(set f "a%ldb") (debug (f 5))
+@@ seq
+(debug ((set a 1) (set b 7)) ("x") ((cat "%s" "q") 1))
+@@ empty
+(debug "z" (set u "") (set w))
+@@ disk
+(debug (getdiskspace "NOVOL:") (getsize "HOST:nofile"))
+@@ early
+(debug (earlier "C:List" "HOST:v1") (earlier "HOST:v1" "C:List"))
+@@ foreachret
+(debug (foreach "HOST:" "s1" (set zzz 9)))
+@@ user
+(debug (user 2) @user-level (user 1) @user-level)
+@@ confirmnov
+(debug (makedir "T:k" (prompt "p") (help "h") (confirm)))
+@@ ptnd
+(set @pretend 1) (debug (makedir "T:k") (exists "T:k") (makedir "T:k2" (safe)) (exists "T:k2") (run "C:Echo hi") (copyfiles (source "HOST:v1") (dest "T:k2")) (textfile (dest "T:q") (append "x")) (rename "T:k2" "T:k3") (delete "T:k2"))
+@@ hyph
+(debug -5 - 5a $ff %101 0x10)
+@@ tack
+(debug (tackon "RAM:a/b" "/c") (tackon "RAM:a" "//c") (pathonly "RAM:a//") (cat) (transcript "x") (complete 50) (message "x") (working "x"))

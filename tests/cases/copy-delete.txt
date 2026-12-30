@@ -1,0 +1,32 @@
+@@ filesall
+(copyfiles (source "SYS:") (dest "RAM:q") (all) (files))
+(foreach "RAM:q/Prefs" "#?" (debug @each-name @each-type))
+(foreach "RAM:q/C" "L#?" (debug @each-name @each-type))
+@@ filespat
+(copyfiles (source "SYS:") (dest "RAM:q") (pattern "P#?") (files))
+(foreach "RAM:q" "#?" (debug @each-name @each-type))
+(debug (exists "RAM:q/Prefs/Presets.info" (noreq)) (exists "RAM:q/Prefs/Presets/Pointers"))
+@@ filesch
+(copyfiles (source "SYS:") (dest "RAM:q") (choices "Prefs" "Disk.info") (files))
+(foreach "RAM:q" "#?" (debug @each-name @each-type))
+@@ patnofiles
+(copyfiles (source "SYS:") (dest "RAM:q") (pattern "P#?"))
+(foreach "RAM:q" "#?" (debug @each-name @each-type))
+(foreach "RAM:q/Prefs" "#?" (debug @each-name @each-type))
+@@ delmatch
+(makedir "HOST:q/a3/a4")(makedir "HOST:q/a5")(textfile (dest "HOST:q/a3/b") (append "x"))(textfile (dest "HOST:q/a3/a4/a5") (append "x"))(textfile (dest "HOST:q/a3/a6") (append "x"))
+(delete "HOST:q/a#?" (all))
+(debug (exists "HOST:q/a3") (exists "HOST:q/a3/b") (exists "HOST:q/a3/a4") (exists "HOST:q/a3/a4/a5") (exists "HOST:q/a3/a6") (exists "HOST:q/a5"))
+@@ delmatch2
+(makedir "HOST:q/a3")(makedir "HOST:q/a5")(textfile (dest "HOST:q/a3/b") (append "x"))
+(delete "HOST:q/a#?")
+(debug (exists "HOST:q/a3") (exists "HOST:q/a3/b") (exists "HOST:q/a5"))
+@@ infosno
+(copyfiles (source "SYS:") (dest "RAM:q") (choices "Prefs"))
+(foreach "RAM:q" "#?" (debug @each-name @each-type))
+@@ infosdeep
+(copyfiles (source "SYS:Prefs") (dest "RAM:q") (all) )
+(foreach "RAM:q" "#?" (debug @each-name @each-type))
+@@ infosfile
+(copyfiles (source "SYS:Prefs") (dest "RAM:q") (infos))
+(foreach "RAM:" "q#?" (debug @each-name @each-type))

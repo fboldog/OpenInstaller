@@ -1,0 +1,58 @@
+@@ patalt
+1 1 0
+@@ fpat
+s1 
+s2 
+1 0 0
+@@ delall
+1 0 1 1 1 0
+@@ prot
+-1 68 -1 0
+@@ prot2
+-1 68 -1 0 -1 3072 -1 3089
+@@ sumbig
+-1515870928 -149747925 5108
+@@ choices3
+RAM:q 
+Disk.info -3 
+Prefs 2 
+Prefs.info -3 
+System 2 
+System.info -3
+@@ files2
+RAM:q 
+C 2 
+Classes 2 
+Devs 2 
+Devs.info -3 
+Disk.info -3 
+Expansion 2 
+Expansion.info -3 
+L 2 
+Libs 2 
+Locale 2 
+Prefs 2 
+Prefs.info -3 
+Rexxc 2 
+S 2 
+System 2 
+System.info -3 
+T 2 
+Utilities 2 
+Utilities.info -3 
+WBStartup 2 
+WBStartup.info -3
+@@ fonts
+RAM:q 
+Prefs 2 
+Prefs.info -3
+@@ clone
+0 0
+[out2]
+Directory "RAM:" on Sunday 01-Jan-78
+s1                             1 --p-rwed Future    17:44:54
+: a note
+1 file - 2 blocks used
+@@ exdir
+[out2]
+Presets.info

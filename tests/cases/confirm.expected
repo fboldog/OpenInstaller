@@ -1,0 +1,32 @@
+@@ conf0
+done 2
+@@ confnov
+done 2
+@@ conf0avg
+<<waits for the user
+@@ confnovavg
+<<waits for the user
+@@ conf1avg
+<<waits for the user
+@@ confavgavg
+<<waits for the user
+@@ conf1exp
+<<waits for the user
+@@ confexp2
+<<waits for the user
+@@ confstrnum
+<<waits for the user
+@@ confjunk
+<<waits for the user
+@@ confaskb0
+1
+@@ ttdraw
+0 -1
+@@ ttfile
+0
+@@ mdinfo
+628 
+632 -1844709153 
+-1 -1 0
+@@ cprun
+0 0 0 2

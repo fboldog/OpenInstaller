@@ -1,0 +1,33 @@
+@@ sum1
+1627389952 1633812480 1633837824 1633837924 -966630556 16777216 65536 1 16777216 2 -959919412
+@@ runargs
+[out2]
+hi 5 there
+@@ strn
+0
+@@ catn
+x 5
+@@ addn
+1
+@@ sel0
+<<waits for the user
+@@ esc2
+a	bqc|AA\| it"s ab h
+@@ emptyc
+<<waits for the user
+@@ dfl
+5 1 9
+@@ dstr
+5 1
+@@ copyinfo
+T:zz/Presets 
+Presets 2 
+Presets.info -3
+@@ libdir
+<NIL>
+@@ tfpretty
+<NIL> 3
+@@ shr
+-1073741824 0 1 1 1 1
+@@ gd
+<<waits for the user

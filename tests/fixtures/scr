@@ -1,0 +1,3 @@
+failat 30
+echo "args <A> "
+quit 7

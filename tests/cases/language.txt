@@ -1,0 +1,70 @@
+@@ ver
+(debug "ver" @installer-version (getversion "HOST:v1") (getversion "HOST:v2") (getversion "HOST:v3") (getversion "HOST:v4") (getversion "HOST:nofile") (getversion))
+@@ libver
+(debug "libver" (getversion "LIBS:asl.library") (getversion "LIBS:version.library") (getversion "C:List") (getversion "exec.library" (resident)) (getversion "nonsuch.library" (resident)) (getversion "timer.device" (resident)))
+@@ vars
+(debug "vars" @app-name "|" @icon "|" @default-dest "|" @language "|" @pretend @user-level "|" @abort-button "|" @execute-dir "|" undefd)
+@@ sum
+(debug "sum" (getsum "HOST:s0") (getsum "HOST:s1") (getsum "HOST:s2") (getsum "HOST:s8") (getsum "HOST:sb") (getsum "HOST:s1000"))
+@@ size
+(debug "size" (getsize "HOST:s8") (exists "HOST:s8") (exists "C:") (exists "HOST:zz" (noreq)) (exists "NOVOL:zz" (noreq)))
+@@ cmp
+(debug "cmp" (= "a" "A") (= "5" 5) (= "05" "5") (< "a" "b") (> "b" "a") (< "10" "9") (< 10 "9") (= "" 0) (= undefd "") (= undefd 0) (<> "a" "b"))
+@@ math
+(debug "math" (- 5) (- 9 3 2) (+ 1 2 3) (* 2 3 4) (/ 17 5) (/ -17 5) (+ "12abc") (+ "$10") (+ " 7") (+ "-7") (+ ""))
+@@ logic
+(debug "logic" (and 5 3) (or 0 7) (xor 5 3) (xor 5 0) (not 0) (not "") (not "0") (not "x") (and "a" 1) (or "" 0) (and "" 1))
+@@ bits
+(debug "bits" (bitand 12 10) (bitor 12 10) (bitxor 12 10) (bitnot 0) (shiftleft 1 4) (shiftright 256 4) (shiftright -1 4) (in 5 0 1 2) (in 5 1) (in 5))
+@@ str
+(debug "str" (cat "a" 5 "b") (substr "hello" 1 3) (substr "hello" 2) (substr "hello" 9) (substr "hello" 3 9) (strlen "hello") (tackon "a" "b") (tackon "a:" "b") (tackon "a/" "/b") (tackon "a/b" "c:d") (tackon "" "b") (tackon "a" ""))
+@@ path
+(debug "path" (fileonly "a:b/c") (pathonly "a:b/c") (fileonly "a:c") (pathonly "a:c") (fileonly "c") (pathonly "c") "|" (fileonly "a:b/") (pathonly "a:b/") (expandpath "C:List") (expandpath "SYS:nofile") (expandpath "SYS:"))
+@@ dev
+(debug "dev" (getdevice "C:List") (getassign "C") (getassign "C" "a") (getassign "Workbench" "v") (getassign "DF0" "d") (getassign "nah") (getassign "sys" "v") (getassign "HOST" "dv"))
+@@ fmt
+(debug "fmt" ("%ld-%s-%lx-%5ld|%-5ld|%05ld|%c" 5 "abc" 255 42 42 42 65) ("%s" 5) ("%%") ("%ld" "33"))
+@@ db
+(debug "db" (database "vblank") (database "cpu") (database "fpu") (database "chiprev") (database "cpu" "68020") (database "cpu" "68030") (database "zork"))
+@@ sel
+(debug "sel" (select 0 "a" "b") (select 1 "a" "b") (select 1 5 6))
+@@ pat
+(debug "pat" (patmatch "#?.info" "Foo.INFO") (patmatch "a|b" "c"))
+@@ ifs
+(debug "ifs" (if 1 "t" "f") (if 0 "t" "f") (if "0" "t" "f") "|" (if 0 "t") "|" (set a 1 b 2) (set n 0) (while (< n 3) (set n (+ n 1))) (until (> n 5) (set n (+ n 1))))
+@@ x17
+(set zz 5)
+(procedure P_A x y (debug "in P_A" x y) (+ x y))
+(debug "proc" (P_A 1 2) (P_A 10))
+@@ symval
+(debug "symval" (symbolset "foo" 7) (symbolval "foo") (symbolval "nada") foo)
+@@ ask
+(debug "ask" (askbool (prompt "p") (help "h")) (askbool (prompt "p") (help "h") (default 0)) (askchoice (prompt "p") (help "h") (choices "a" "b")) (askoptions (prompt "p") (help "h") (choices "a" "b" "c")) (askstring (prompt "p") (help "h")) (asknumber (prompt "p") (help "h")) (asknumber (prompt "p") (help "h") (range 5 9)))
+@@ askd
+(debug "askd" (askdir (prompt "p") (help "h") (default "C:")) (askfile (prompt "p") (help "h") (default "C:List")))
+@@ files
+(debug "files" (makedir "T:xx/yy") (makedir "T:xx/yy") (copyfiles (source "HOST:v1") (dest "T:xx")) (copyfiles (source "HOST:v1") (dest "T:xx") (newname "nn")) (copylib (source "HOST:v1") (dest "T:xx")) (copylib (source "HOST:v2") (dest "T:xx") (newname "v1")) (exists "T:xx/nn") (protect "T:xx/nn") (protect "T:xx/nn" "+s-w") (protect "T:xx/nn") (protect "T:xx/nn" 0) (protect "T:nope") )
+@@ ren
+(debug "ren" (rename "T:xx/nn" "T:xx/mm") (rename "T:xx/qq" "T:xx/mm2") (delete "T:xx/mm") (delete "T:xx/mm") (delete "T:nonono") (delete "T:xx"))
+@@ run
+(debug "run" (run "C:List >NIL: T:") (run "C:List >NIL: T:nope") @ioerr (run "nocommandhere") @ioerr (execute "HOST:scr" "a b") (makeassign "FOO" "T:xx") (getassign "FOO") (makeassign "FOO") (getenv "nope") "|")
+@@ text
+(debug "text" (textfile (dest "T:tf") (append "abc\n") (include "HOST:s8") (append "def\n")) (getsize "T:tf"))
+@@ x27
+(startup "MyApp" (prompt "p") (help "h") (command "assign foo: T:\n") (command "echo a" " b"))
+(startup "MyApp2" (prompt "p") (help "h") (command "echo x"))
+(startup "MyApp" (prompt "p") (help "h") (command "echo new"))
+(run "C:Type >HOST:out2 SYS:S/user-startup")(run "C:Type SYS:S/user-startup")
+(debug "tt" (tooltype (dest "SYS:Prefs") (settooltype "FOO" "bar") (settooltype "NUL" "") (setstack 9999) (setposition 11 22)))
+@@ x32
+(iconinfo (dest "SYS:Prefs") (gettooltype "FOO" "tt1") (getstack "st1") (getposition "px" "py") (getdefaulttool "dt"))
+@@ ii
+(debug "ii" tt1 st1 px py dt)
+@@ x34
+(foreach "HOST:" "s#?" (debug "each" @each-name @each-type))
+@@ trap4dos
+(debug "trap4dos" (trap 4 (makedir "NIL:x/y/z")(rename "a" "b") (copyfiles (source "HOST:nofile") (dest "T:"))) @error-msg @ioerr)
+@@ trap8dos
+(debug "trap8dos" (trap 8 (copyfiles (source "HOST:nofile") (dest "T:"))) @error-msg @ioerr)
+@@ trapdone
+(debug "trapdone")

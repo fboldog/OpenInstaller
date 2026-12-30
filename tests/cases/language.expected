@@ -1,0 +1,82 @@
+@@ ver
+ver 3080292 786466 196612 0 0 0 2621450
+@@ libver
+libver 2621446 2621482 2424837 2621450 0 2555908
+@@ vars
+vars TestApp | HOST:probe | HOST: | english | 0 0 |  |  | <NIL>
+@@ sum
+sum 0 1627389952 1633812480 -959919412 -1878917376 -1515870928
+@@ size
+size 8 1 2 0 0
+@@ cmp
+cmp 0 1 0 1 1 1 1 0 0 1 1
+@@ math
+math 5 4 6 24 3 -3 12 16 7 -7 0
+@@ logic
+logic 1 1 0 1 1 1 1 1 0 0 0
+@@ bits
+bits 8 14 6 -1 16 16 -1 5 0 0
+@@ str
+str a5b ell llo  lo 5 a/b a:b a//b c:d b a/
+@@ path
+path c a:b c a: c  |  a:b Workbench:C/List  Workbench:
+@@ dev
+dev HOSTFS0 Workbench:C Workbench:C Workbench: DF0   HOST:
+@@ fmt
+fmt 5-abc-FF-   42|42   |00042|A 5 % 33
+@@ db
+db 50 68020 NOFPU AA 1 0 unknown
+@@ sel
+sel a b 6
+@@ pat
+pat 1 0
+@@ ifs
+ifs t f t | <NIL> | 2 0 <NIL> <NIL>
+@@ x17
+in P_A 1 2 
+in P_A 10 2 
+proc 3 12
+@@ symval
+symval 7 7 <NIL> 7
+@@ ask
+ask 0 0 0 -1  0 5
+@@ askd
+askd C: C:List
+@@ files
+files 1 1 T:xx T:xx <NIL> <NIL> 1 0 -1 68 -1 -1
+@@ ren
+ren 0 0 0 0 0 0
+@@ run
+<<waits for the user
+@@ text
+text <NIL> 16
+@@ x27
+tt <NIL>
+[out2]
+;BEGIN MyApp
+echo new
+;END MyApp
+;BEGIN MyApp2
+echo x
+;END MyApp2
+@@ x32
+
+@@ ii
+ii <NIL> <NIL> <NIL> <NIL> <NIL>
+@@ x34
+each s0 -3 
+each s1 -3 
+each s1000 -3 
+each s2 -3 
+each s3 -3 
+each s4 -3 
+each s5 -3 
+each s8 -3 
+each sb -3 
+each scr -3
+@@ trap4dos
+trap4dos 4 makedir: couldn't create drawer "NIL:x/y/z" 218
+@@ trap8dos
+trap8dos 4 copyfiles: can't find source "HOST:nofile" 205
+@@ trapdone
+trapdone

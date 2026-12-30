@@ -1,0 +1,32 @@
+@@ patalt
+(debug (patmatch "a|b" "b") (patmatch "(68000|68010)" "68010") (patmatch "68000|68010" "68020"))
+@@ fpat
+(foreach "HOST:" "s1|s2" (debug @each-name))
+(debug (delete "HOST:s1|v2") (exists "HOST:s1") (exists "HOST:v2"))
+@@ delall
+(textfile (dest "HOST:x1") (append "x"))
+(makedir "HOST:q/r")(textfile (dest "HOST:q/a1") (append "x"))(textfile (dest "HOST:q/r/a2") (append "x"))(textfile (dest "HOST:q/r/b") (append "x"))
+(debug (delete "HOST:q/a#?" (all)) (exists "HOST:q/a1") (exists "HOST:q/r/a2") (exists "HOST:q/r/b") (delete "HOST:q" (all)) (exists "HOST:q"))
+@@ prot
+(debug (protect "HOST:s1" "+s-w") (protect "HOST:s1") (protect "HOST:s1" 0) (protect "HOST:s1"))
+@@ prot2
+(textfile (dest "RAM:x1") (append "x"))
+(debug (protect "RAM:x1" "+s -w") (protect "RAM:x1") (protect "RAM:x1" "+rwed -s") (protect "RAM:x1") (protect "RAM:x1" "+grw") (protect "RAM:x1")  (protect "RAM:x1" "-d +a") (protect "RAM:x1"))
+@@ sumbig
+(debug (getsum "HOST:s1000") (getsum "C:List") (getsize "C:List"))
+@@ choices3
+(debug (copyfiles (source "SYS:") (dest "RAM:q") (choices "Prefs" "Disk.info" "System") (infos)))
+(foreach "RAM:q" "#?" (debug @each-name @each-type))
+@@ files2
+(debug (copyfiles (source "SYS:") (dest "RAM:q") (all) (files)))
+(foreach "RAM:q" "#?" (debug @each-name @each-type))
+@@ fonts
+(debug (copyfiles (source "SYS:") (dest "RAM:q") (pattern "P#?") (infos)))
+(foreach "RAM:q" "#?" (debug @each-name @each-type))
+@@ clone
+(run "C:FileNote HOST:s1 \"a note\"")(protect "HOST:s1" "+p")
+(copyfiles (source "HOST:s1") (dest "RAM:"))
+(run "C:List >HOST:out2 RAM:s1") (debug (earlier "HOST:s1" "RAM:s1") (earlier "RAM:s1" "HOST:s1"))
+@@ exdir
+(set @execute-dir "SYS:Prefs")
+(run "C:List >HOST:out2 QUICK NOHEAD FILES")

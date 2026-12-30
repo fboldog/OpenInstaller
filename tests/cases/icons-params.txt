@@ -1,0 +1,36 @@
+@@ iinone
+(debug "r" (iconinfo (dest "HOST:nope") (getposition "x" "y")))
+(debug x y)
+@@ iinone2
+(set x 7)
+(iconinfo (dest "HOST:s1") (getposition "x" "y") (getstack "st") (getdefaulttool "dt") (gettooltype "FOO" "tt"))
+(debug x y st dt tt)
+@@ iiok
+(debug "r" (iconinfo (dest "SYS:Prefs") (getposition "x" "y") (getstack "st") (getdefaulttool "dt") (gettooltype "FOO" "tt")))
+(debug x y st dt tt)
+@@ ttnone
+(debug "r" (tooltype (dest "HOST:nope") (settooltype "A" "B")))
+(debug (exists "HOST:nope.info"))
+@@ ttnone2
+(debug "r" (tooltype (dest "HOST:s1") (setstack 9000)))
+(debug (exists "HOST:s1.info"))
+@@ strayprompt
+(debug "a" (prompt "x"))
+(debug "b" (help "x"))
+@@ strayprompt2
+(prompt "x")
+(help "y")
+(debug "after")
+@@ straymore
+(debug "d" (dest "RAM:"))
+(debug "s" (source "RAM:"))
+(debug "c" (choices "a" "b"))
+(debug "f" (default 3))
+(debug "o" (command "x"))
+@@ strayflag
+(debug "all" (all))
+(debug "conf" (confirm))
+(debug "infos" (infos))
+@@ strayif
+(if 1 ((prompt "x") (debug "in")) )
+(debug "after")

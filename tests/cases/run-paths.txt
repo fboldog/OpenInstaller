@@ -1,0 +1,14 @@
+@@ rc1
+(debug (exists "/s1") (exists "/MUI.info") (exists "/nope"))
+@@ rc2
+(debug (exists "HOST:sub//s1"))
+@@ rc3
+(debug (run "copy /s1 \"RAM:foo\"")) (debug (exists "RAM:foo"))
+@@ rc4
+(run "copy s1 RAM:foo") (debug (exists "RAM:foo"))
+@@ ttdraw3
+(makedir "HOST:qd") (tooltype (dest "HOST:qd") (noposition)) (debug (exists "HOST:qd.info") (getsize "HOST:qd.info"))
+@@ ttdraw4
+(makedir "Work:qd") (tooltype (dest "Work:qd") (noposition)) (debug (exists "Work:qd.info") (getsize "Work:qd.info"))
+@@ ttdraw5
+(makedir "RAM:qd") (tooltype (dest "RAM:qd") (setstack 5000)) (debug (exists "RAM:qd.info") (getsize "RAM:qd.info"))

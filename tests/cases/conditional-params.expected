@@ -1,0 +1,21 @@
+@@ pif
+[out2]
+yes
+z
+@@ pblock
+[out2]
+yes
+z
+@@ psel
+[out2]
+yes
+@@ pproc
+<<waits for the user
+@@ pwhile
+[out2]
+line 1
+line 2
+line 3
+@@ pnest
+[out2]
+a

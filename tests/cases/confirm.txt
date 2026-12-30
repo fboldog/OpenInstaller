@@ -1,0 +1,31 @@
+@@ conf0
+(user 0) (makedir "HOST:q0" (prompt "x") (help "h") (confirm 0)) (debug "done" (exists "HOST:q0"))
+@@ confnov
+(user 0) (makedir "HOST:q0" (prompt "x") (help "h") (confirm "novice")) (debug "done" (exists "HOST:q0"))
+@@ conf0avg
+(user 1) (makedir "HOST:q0" (prompt "x") (help "h") (confirm 0)) (debug "done" (exists "HOST:q0"))
+@@ confnovavg
+(user 1) (makedir "HOST:q0" (prompt "x") (help "h") (confirm "novice")) (debug "done" (exists "HOST:q0"))
+@@ conf1avg
+(user 1) (makedir "HOST:q0" (prompt "x") (help "h") (confirm 1)) (debug "done" (exists "HOST:q0"))
+@@ confavgavg
+(user 1) (makedir "HOST:q0" (prompt "x") (help "h") (confirm "average")) (debug "done" (exists "HOST:q0"))
+@@ conf1exp
+(user 2) (makedir "HOST:q0" (prompt "x") (help "h") (confirm 1)) (debug "done" (exists "HOST:q0"))
+@@ confexp2
+(user 2) (makedir "HOST:q0" (prompt "x") (help "h") (confirm 2)) (debug "done" (exists "HOST:q0"))
+@@ confstrnum
+(user 1) (makedir "HOST:q0" (prompt "x") (help "h") (confirm "1")) (debug "done" (exists "HOST:q0"))
+@@ confjunk
+(user 1) (makedir "HOST:q0" (prompt "x") (help "h") (confirm "junk")) (debug "done" (exists "HOST:q0"))
+@@ confaskb0
+(user 0) (debug (askbool (prompt "x") (help "h") (confirm 0) (default 1)))
+@@ ttdraw
+(makedir "HOST:qd") (tooltype (dest "HOST:qd") (noposition)) (debug (exists "HOST:qd.info") (getsize "HOST:qd.info"))
+@@ ttfile
+(textfile (dest "HOST:qf") (append "x")) (tooltype (dest "HOST:qf") (noposition)) (debug (exists "HOST:qf.info"))
+@@ mdinfo
+(makedir "HOST:qd" (infos)) (debug (getsize "HOST:qd.info")) (tooltype (dest "HOST:qd") (noposition)) (debug (getsize "HOST:qd.info") (getsum "HOST:qd.info"))
+(iconinfo (dest "HOST:qd") (getposition "x" "y") (getstack "s") (getdefaulttool "t")) (debug x y s t)
+@@ cprun
+(debug (exists "/MUI.info") (exists "/s1") (exists "/") (exists ""))

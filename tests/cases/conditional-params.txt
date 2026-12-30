@@ -1,0 +1,20 @@
+@@ pif
+(textfile (if 1 (dest "HOST:t1")) (if 0 (append "no") (append "yes\n")) (append "z\n"))
+(run "C:Type HOST:t1 >HOST:out2")
+@@ pblock
+(textfile ((dest "HOST:t1") (append "yes\n")) (append "z\n"))
+(run "C:Type HOST:t1 >HOST:out2")
+@@ psel
+(textfile (dest "HOST:t1") (select 1 (append "no") (append "yes\n")))
+(run "C:Type HOST:t1 >HOST:out2")
+@@ pproc
+(procedure foo (append "fromproc\n"))
+(textfile (dest "HOST:t1") (foo))
+(run "C:Type HOST:t1 >HOST:out2")
+@@ pwhile
+(set i 0)
+(textfile (dest "HOST:t1") (while (< i 3) (set i (+ i 1)) (append ("line %ld\n" i))))
+(run "C:Type HOST:t1 >HOST:out2")
+@@ pnest
+(textfile (dest "HOST:t1") (append (if 1 "a\n" "b\n") (if 0 "c")))
+(run "C:Type HOST:t1 >HOST:out2")

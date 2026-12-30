@@ -1,0 +1,32 @@
+@@ filesall
+Env-Archive 2 
+Presets 2 
+Presets.info -3 
+List -3 
+LoadResource -3 
+LoadWB -3 
+Lock -3
+@@ filespat
+Prefs.info -3 
+0 0
+@@ filesch
+Disk.info -3 
+Prefs 2
+@@ patnofiles
+Prefs 2 
+Prefs.info -3 
+Env-Archive 2 
+Presets 2 
+Presets.info -3
+@@ delmatch
+0 0 0 0 0 0
+@@ delmatch2
+2 1 0
+@@ infosno
+Prefs 2
+@@ infosdeep
+Env-Archive 2 
+Presets 2 
+Presets.info -3
+@@ infosfile
+<<waits for the user

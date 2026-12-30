@@ -1,0 +1,123 @@
+@@ v1
+786466
+@@ v2
+196612
+@@ v3
+0
+@@ v4
+0
+@@ vno
+0
+@@ vos
+2621450
+@@ vinst
+3080292
+@@ run1
+0 20 205
+@@ run2
+10 205
+@@ run3
+0
+@@ exec
+7 7
+@@ assign
+<NIL> Ram Disk:T <NIL>   |
+@@ assignbad
+<<waits for the user
+@@ startup
+<NIL>
+[out2]
+;BEGIN MyApp
+echo new
+;END MyApp
+;BEGIN MyApp2
+echo x
+;END MyApp2
+@@ startup1
+[out2]
+;BEGIN MyApp
+assign foo: T:
+echo a b
+;END MyApp
+@@ icon1
+0 3 18
+@@ icon2
+bar |  | <NIL> | 11 22
+@@ trap1
+4 copyfiles: can't find source "HOST:nofile" 205
+@@ trap2
+4 copyfiles: can't find source "HOST:nofile" 205
+@@ trap0
+4 copyfiles: can't find source "HOST:nofile" 205
+@@ trap16
+4 copyfiles: can't find source "HOST:nofile" 205
+@@ trapab
+<<waits for the user
+@@ trapab2
+<<waits for the user
+@@ trapdiv
+5 Division by zero
+@@ trapok
+0
+@@ trapsel
+<<waits for the user
+@@ trapex
+<<waits for the user
+@@ ren
+-1 0 1 0 1 0 2 1 0
+@@ delall
+<<waits for the user
+@@ cplib
+<NIL> <NIL> 786466 <NIL> 786466 <NIL>
+@@ cplib2
+<NIL> 1 <NIL>
+@@ cpdir
+T:p 2 2 
+Env-Archive 2 
+Presets 2 
+Presets.info -3
+@@ cppat
+T:p 
+s1 -3 
+s1000 -3
+@@ cpch
+T:p 
+s1 -3 
+v2 -3
+@@ cpnone
+<<waits for the user
+@@ cpprot
+T: T: T: 0
+@@ cpprot2
+4 copyfiles: couldn't copy to "T:v1"
+@@ lazy
+0 1 1 1
+@@ esc
+a	bqcAA\ it"s x
+y ab
+@@ undef
+<NIL> 1 x 0
+@@ unproc
+5 P_NONE: no such statement or function
+@@ varfmt
+a5b
+@@ seq
+7 x 1
+@@ empty
+z  <NIL>
+@@ disk
+-1 -1
+@@ early
+1 0
+@@ foreachret
+<NIL>
+@@ user
+0 2 2 1
+@@ confirmnov
+1
+@@ ptnd
+1 0 1 2 0 T:k2 <NIL> -1 1
+@@ hyph
+-5 <NIL> <NIL> 255 5 <NIL>
+@@ tack
+RAM:a/b//c RAM:a///c RAM:a//  <NIL> <NIL> <NIL> <NIL>

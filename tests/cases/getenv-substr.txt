@@ -1,0 +1,14 @@
+@@ getenvnl
+(textfile (dest "ENV:CPUt") (append "68020\n")) (set c (getenv "CPUt")) (debug (cat "<" c ">") (strlen c))
+(set c (substr c 0 (- (strlen c) 1))) (debug (cat "<" c ">") (= c "68020"))
+@@ getenvnonl
+(textfile (dest "ENV:CPUt") (append "68020")) (set c (getenv "CPUt")) (debug (cat "<" c ">") (strlen c))
+@@ getenvmulti
+(textfile (dest "ENV:CPUt") (append "68020\nabc\n\n")) (set c (getenv "CPUt")) (debug (cat "<" c ">") (strlen c))
+@@ getenvnone
+(set c (getenv "CPUtnone")) (debug (cat "<" c ">") c) (set c (substr c 0 (- (strlen c) 1))) (debug c)
+@@ substrneg
+(debug (cat "<" (substr "hello" 0 -1) ">") (cat "<" (substr "" 0 -1) ">") (cat "<" (substr "hello" 2 -3) ">") (cat "<" (substr "hello" 9 2) ">") (cat "<" (substr "hello" -2 2) ">") (cat "<" (substr "hello" 3) ">"))
+@@ runenv
+(run "C:SetEnv >NIL: Foo bar") (run "Setenv Foo2 bar2") (debug (getenv "Foo") (getenv "Foo2"))
+(run "C:CPU >ENV:C2") (debug (getenv "C2"))

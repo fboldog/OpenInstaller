@@ -1,0 +1,32 @@
+@@ sum1
+(debug (getsum "HOST:s1") (getsum "HOST:s2") (getsum "HOST:s3") (getsum "HOST:s4") (getsum "HOST:s5") (getsum "HOST:z1") (getsum "HOST:z2") (getsum "HOST:z4") (getsum "HOST:z4b") (getsum "HOST:z8") (getsum "HOST:s8"))
+@@ runargs
+(run "C:Echo >HOST:out2" "hi" 5 "there")
+@@ strn
+(debug (strlen nn))
+@@ catn
+(debug (cat nn "x") (cat 5))
+@@ addn
+(debug (+ nn 1))
+@@ sel0
+(debug (select 2 "a" "b"))
+@@ esc2
+(debug "a\tb\qc|\x41\101\\|" 'it"s' "a\
+b" "\h")
+@@ emptyc
+(debug 1 ())
+@@ dfl
+(debug (askoptions (prompt "p") (help "h") (choices "a" "b") (default 5)) (askoptions (prompt "p") (help "h") (choices "a" "b") (default 1)) (asknumber (prompt "p") (help "h") (range 5 9) (default 20)))
+@@ dstr
+(debug (askstring (prompt "p") (help "h") (default 5)) (askbool (prompt "p") (help "h") (default 7) (choices "x" "y")))
+@@ copyinfo
+(debug (copyfiles (source "SYS:Prefs/Presets") (dest "T:zz/Presets") (infos) (all)))
+(foreach "T:zz" "#?" (debug @each-name @each-type))
+@@ libdir
+(debug (copylib (source "HOST:v1") (dest "T:l/m")))
+@@ tfpretty
+(debug (textfile (dest "T:a") (append "x" "y" 5) (include "HOST:nofile")) (getsize "T:a"))
+@@ shr
+(debug (shiftright $80000000 1) (shiftleft 1 33) (bitand 7 3 1) (or 0 0 1) (= 1 1 2) (> 5 3 1))
+@@ gd
+(debug (getdevice "NOVOL:x") (getassign "T") (getassign "RAM" "d") (getassign "Ram Disk" "v") (getassign "RAM" ))

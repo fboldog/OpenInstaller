@@ -1,0 +1,20 @@
+@@ a
+(makedir "RAM:qd") (copyfiles (source "SYS:Prefs") (dest "RAM:qd") (pattern "P#?") (infos)) (debug (exists "RAM:qd.info") (getsum "RAM:qd.info"))
+@@ b
+(copyfiles (source "SYS:Prefs") (dest "RAM:qd") (pattern "P#?") (infos)) (debug (exists "RAM:qd.info"))
+@@ c
+(makedir "RAM:qd") (copyfiles (source "SYS:Prefs/Presets.info") (dest "RAM:qd") (infos)) (debug (exists "RAM:qd.info"))
+@@ d
+(user 0) (makedir "RAM:qd") (tooltype (dest "RAM:qd") (noposition)) (debug (exists "RAM:qd.info"))
+@@ e
+(user 0) (makedir "RAM:qd") (debug (exists "RAM:qd.info"))
+@@ f
+(copyfiles (source "SYS:Prefs") (dest "RAM:qd") (all) (infos)) (debug (exists "RAM:qd.info"))
+@@ g
+(makedir "RAM:qd") (copyfiles (source "") (dest "RAM:qd") (pattern "s#?") (infos)) (debug (exists "RAM:qd.info"))
+@@ h
+(copyfiles (source "SYS:S") (dest "RAM:qd") (all) (infos)) (debug (exists "RAM:qd.info"))
+@@ i
+(copyfiles (source "C:List") (dest "RAM:qd") (infos)) (debug (exists "RAM:qd.info"))
+@@ j
+(copylib (source "LIBS:version.library") (dest "RAM:qd") (infos)) (debug (exists "RAM:qd.info"))

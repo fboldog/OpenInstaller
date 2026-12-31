@@ -4,13 +4,16 @@
 CC      = m68k-amigaos-gcc
 CFLAGS  = -m68000 -Os -noixemul -fomit-frame-pointer -Wall -Wno-pointer-sign -Wno-unused-parameter -MMD -MP
 LDFLAGS = -noixemul -s
-IMAGE  ?= stefanreinauer/amiga-gcc:gcc-v13.4
+IMAGE  ?= stefanreinauer/amiga-gcc:gcc-v16.2
 OBJS    = $(patsubst src/%.c,build/%.o,$(wildcard src/*.c))
 
 all: build/Installer catalogs/OpenInstaller.cd
 
 build/Installer: $(OBJS)
 	$(CC) $(LDFLAGS) $(OBJS) -o $@ -lamiga
+
+# where scripts spend their time
+build/eval.o build/mem.o: CFLAGS += -O2
 
 build/%.o: src/%.c Makefile
 	@mkdir -p build

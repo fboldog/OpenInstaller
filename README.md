@@ -2,7 +2,7 @@
 
 A free implementation of the AmigaOS *Installer*, the program that runs installation scripts. The user interface
 uses only Intuition and GadTools; no MUI, ReAction or other toolkit is needed. One plain 68000 executable of about
-70 KB runs on AmigaOS 3.1 and up.
+75 KB runs on AmigaOS 3.1 and up.
 
 (If you prefer a MUI interface, look at [InstallerLG](https://github.com/sodero/InstallerLG).)
 

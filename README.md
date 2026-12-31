@@ -48,6 +48,10 @@ Known differences:
     make docker     # m68k-amigaos-gcc from a container, IMAGE=... to use another one
     make            # m68k-amigaos-gcc (with libnix) from your PATH
 
+The default container is `stefanreinauer/amiga-gcc:gcc-v16.2`. GCC 13.4 (`IMAGE=stefanreinauer/amiga-gcc:gcc-v13.4`) also works,
+but its code is slower. Everything is compiled for the 68000 with `-Os`, except `eval.c` and `mem.c`, where scripts spend their
+time: they get `-O2`, which costs about 3 KB.
+
 `catalogs/OpenInstaller.cd` is generated from `src/strings.h` and is the base for translations
 (`OpenInstaller.catalog`). None are included yet.
 
@@ -68,6 +72,24 @@ Others use full, write-protected or missing disks, little memory and broken scri
 `tests/run.py --against FILE` compares with another Installer binary instead.
 
 The recorded results are those of OpenInstaller itself: they catch changes, they are not a claim that the original does the same.
+
+The suite was also run in Amiberry 8.6 (A1200, Kickstart 3.1) with a separate driver that is not part of this repository: 279 of
+282 cases gave the recorded result. The other three show the emulator, not the Installer: the device name of the hard disk, the
+clock, and whether `/` exists above the root of an emulated volume.
+
+## Performance
+
+Seconds on an emulated A1200 (68020, 14 MHz, 8 MB fast memory, Kickstart 3.1), without the time for booting and starting; less is
+better. The two emulators differ in speed, so compare within one of them.
+
+| | Copperline: Installer 43.3 | OpenInstaller | Amiberry: Installer 43.3 | OpenInstaller |
+|---|---|---|---|---|
+| `while` loop, 5000 passes | 3.20 | 2.52 | 2.36 | 1.52 |
+| 1500 procedure calls | 1.32 | 1.00 | 0.88 | 0.60 |
+| 1500 passes with string functions | 6.60 | 4.20 | 4.68 | 2.60 |
+| 1500 formatted strings | 4.16 | 2.44 | 3.08 | 1.56 |
+| reading a script of 2500 statements | 40.04 | 15.04 | 25.28 | 10.16 |
+| copying 40 files, 800 KB, to RAM: | 1.64 | 1.36 | 1.36 | 0.96 |
 
 ## Origin
 

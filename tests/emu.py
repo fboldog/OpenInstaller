@@ -82,7 +82,10 @@ volume = "HOST"
     def key(self, raw): self.call('input.key', rawkey=raw); self.run(.9)
     def type(self, text): self.call('input.type', text=text); self.run(.12 * len(text) + .3)
     def click(self, x, y):
-        self.call('input.mouse_to', x=x, y=y, tolerance=5)
+        for tolerance in (1, 2, 5):             # list rows are only 9 lines high
+            try: self.call('input.mouse_to', x=x, y=y, tolerance=tolerance); break
+            except RuntimeError:
+                if tolerance == 5: raise
         self.t = max(self.t, self.call('run_until', seconds=self.t + .02).get('seconds', 0))
         self.run(.1)
         self.call('input.mouse', dx=0, dy=0, left=True); self.run(.12)

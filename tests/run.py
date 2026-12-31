@@ -5,7 +5,13 @@
   run.py --update [CASEFILE...]          record the results of build/Installer
   run.py --against OTHER [CASEFILE...]   compare build/Installer with another Installer binary
 
-Every case runs in an emulator of its own, JOBS (default 8) at a time.
+Every case runs in an emulator of its own, JOBS at a time (default: up to 12).  -k NAME runs only that case;
+--shots DIR saves a screenshot for every "shot" step and of every case that ends waiting.
+
+A case may start with comments that control the run:
+  ; args: MINUSER AVERAGE      Shell arguments (default APPNAME TestApp; the user level is then novice)
+  ; do: return click:382,243   what the user does, once the first page is up.  Steps: return, esc, help,
+                               key:RAWCODE, click:X,Y, type:TEXT (_ is a space), wait:SECONDS, shot
 """
 import argparse, glob, os, re
 from concurrent.futures import ThreadPoolExecutor
@@ -14,12 +20,39 @@ from emu import Emu
 HERE = os.path.dirname(os.path.abspath(__file__))
 BLOCKED = ' <<waits for the user'
 
-def result(script, installer):
-    e = Emu(installer, '(if 0 (welcome))\n' + script + '\n(exit (quiet))\n')
+KEYS = {'return': 0x44, 'esc': 0x45, 'help': 0x5f}
+
+def header(script, name):
+    m = re.search(r'^; ' + name + r': (.*)$', script, re.M)
+    return m[1] if m else ''
+
+def perform(e, step, shot):
+    kind, _, arg = step.partition(':')
+    if kind in KEYS: e.key(KEYS[kind])
+    elif kind == 'key': e.key(int(arg, 0))
+    elif kind == 'click': e.click(*map(int, arg.split(',')))
+    elif kind == 'type': e.type(arg.replace('_', ' '))
+    elif kind == 'wait': e.run(float(arg))
+    elif kind == 'shot': shot()
+    else: raise ValueError('unknown step ' + step)
+
+def result(script, installer, name='', shots=None):
+    steps = header(script, 'do').split()
+    own_pages = '(welcome' in script
+    e = Emu(installer, ('' if own_pages else '(if 0 (welcome))\n') + script + '\n(exit (quiet))\n',
+            'APPNAME TestApp ' + header(script, 'args'))
+    n = 0
+    def shot():
+        nonlocal n
+        if shots: e.shot(f'{shots}/{name}-{n:02d}.png'); n += 1
     try:
-        while not e.done() and e.t < 14: e.run(.5)
+        if steps: e.run(4)
+        for s in steps: perform(e, s, shot)
+        end = e.t + 14
+        while not e.done() and e.t < end: e.run(.5)
         out = re.sub(r'^Installer .*\n+', '', e.read('out').rstrip())       # banner of the original
         if e.read('out2'): out += '\n[out2]\n' + e.read('out2')
+        if not e.done(): shot()
         return (out + ('' if e.done() else BLOCKED)).strip() + '\n'
     finally: e.close()
 
@@ -31,13 +64,19 @@ def main():
     p.add_argument('--update', action='store_true')
     p.add_argument('--against')
     p.add_argument('-v', action='store_true')
+    p.add_argument('-k')
+    p.add_argument('--shots')
     p.add_argument('files', nargs='*')
     a = p.parse_args()
+    if a.k and a.update: p.error('--update records whole files, so it cannot be used with -k')
     mine = HERE + '/../build/Installer'
     files = a.files or sorted(glob.glob(HERE + '/cases/*.txt'))
     bad = total = 0
-    with ThreadPoolExecutor(int(os.environ.get('JOBS', 8))) as ex:
-        work = [(f, [(n, ex.submit(result, s, mine), a.against and ex.submit(result, s, a.against)) for n, s in cases(f)]) for f in files]
+    if a.shots: os.makedirs(a.shots, exist_ok=True)
+    with ThreadPoolExecutor(int(os.environ.get('JOBS') or min(12, max(2, (os.cpu_count() or 4) - 2)))) as ex:
+        # the pages of another Installer look different, so scripted clicks make no sense there
+        work = [(f, [(n, ex.submit(result, s, mine, n, a.shots), a.against and ex.submit(result, s, a.against)) for n, s in cases(f)
+                     if (not a.k or a.k == n) and not (a.against and header(s, 'do'))]) for f in files]
         for f, l in work:
             exp = f[:-4] + '.expected'
             if a.update:

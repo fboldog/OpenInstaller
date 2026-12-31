@@ -3,6 +3,8 @@
 Environment:
   COPPERLINE  the copperline executable       (default: found in PATH)
   KICKSTART   an A1200 Kickstart 3.1 ROM image
+  MACHINE     its profile, e.g. A500 for a 68000   (default: A1200; the ROM must fit)
+  SLOW        factor for all waiting times, e.g. 4 for an A500
   WORKBENCH   a directory holding the unpacked Workbench 3.1 disk (e.g. xdftool workbench31.adf unpack DIR)
 """
 import json, os, re, shutil, socket, subprocess, sys, tempfile, time
@@ -20,6 +22,8 @@ Stack 20000
 Execute HOST:go
 EndCLI >NIL:
 """
+
+SLOW = float(os.environ.get('SLOW') or 1)
 
 def setting(name, default=None):
     v = os.environ.get(name) or default
@@ -46,7 +50,7 @@ class Emu:
             f.write(f'InstallerT SCRIPT HOST:probe {args} >HOST:out\necho >HOST:rc $RC\necho done >HOST:done\n')
         with open(d + '/c.toml', 'w') as f: f.write(f'''rom = "{setting('KICKSTART')}"
 [machine]
-profile = "A1200"
+profile = "{os.environ.get('MACHINE', 'A1200')}"
 [memory]
 fast = "{'0' if fill else '8M'}"
 [audio]
@@ -98,7 +102,7 @@ volume = "HOST"
                 if 'error' in r: raise RuntimeError(r['error'])
                 return r['result']
 
-    def run(self, secs): self.t += secs; self.call('run_until', seconds=self.t)
+    def run(self, secs): self.t += secs * SLOW; self.call('run_until', seconds=self.t)
     def shot(self, path): self.call('capture.screenshot', path=os.path.abspath(path))
     def key(self, raw): self.call('input.key', rawkey=raw); self.run(.9)
     def type(self, text): self.call('input.type', text=text); self.run(.12 * len(text) + .3)

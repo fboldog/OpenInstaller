@@ -19,7 +19,7 @@ The result ends with [rc N] if the Installer returned an error.
 """
 import argparse, glob, os, re
 from concurrent.futures import ThreadPoolExecutor
-from emu import Emu
+from emu import Emu, SLOW
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BLOCKED = ' <<waits for the user'
@@ -53,7 +53,7 @@ def result(script, installer, name='', shots=None):
     try:
         if steps: e.run(4)
         for s in steps: perform(e, s, shot)
-        end = e.t + 14
+        end = e.t + 14 * SLOW
         while not e.done() and e.t < end: e.run(.5)
         out = re.sub(r'^Installer .*\n+', '', e.read('out').rstrip())       # banner of the original
         if e.read('out2'): out += '\n[out2]\n' + e.read('out2')

@@ -106,13 +106,12 @@ static void box(WORD x, WORD y, WORD w, WORD h, BOOL recessed)
 
 /* ---- window ------------------------------------------------------------------ */
 
-BOOL guiOpen(void)
+static BOOL openWindow(void)
 {
     struct RastPort rp;
     LONG w, h, bl = 0, bt = 0, i;
     static const char *sample = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 
-    if (win) return TRUE;
     if (!(scr = LockPubScreen(NULL))) return FALSE;
     attr = scr->Font;
     for (;;) {
@@ -156,6 +155,14 @@ BOOL guiOpen(void)
     ((struct Process *)FindTask(NULL))->pr_WindowPtr = win;
     guiTitle();
     return TRUE;
+}
+
+BOOL guiOpen(void)
+{
+    if (win) return TRUE;
+    if (openWindow()) return TRUE;
+    guiClose();                                 /* release what we did get */
+    return FALSE;
 }
 
 static void removeGadgets(void)
@@ -889,7 +896,19 @@ BOOL guiWantAbort(void)
     }
     if (!ask) return FALSE;
     prog.on = FALSE;
-    if (confirmAbort()) return TRUE;
+    {
+        Frame f;                                /* no memory for the question: abort */
+        BOOL yes = TRUE;
+        f.prev = G.frame;
+        f.tmpMark = tmpMark();
+        if (!setjmp(f.jb)) {
+            G.frame = &f;
+            yes = confirmAbort();
+        }
+        G.frame = f.prev;
+        tmpFree(f.tmpMark, NULL);
+        if (yes) return TRUE;
+    }
     if ((prog.on = was)) drawProgress();
     return FALSE;
 }

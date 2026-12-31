@@ -192,7 +192,7 @@ static PNode *parseItem(int depth)
     }
 }
 
-PNode *parseScript(char *text)
+PNode *parseScript(char *text, LONG len)
 {
     PNode *root = newNode(N_LIST, 1), **tail = &root->u.kids;
     src = (UBYTE *)text;
@@ -200,7 +200,10 @@ PNode *parseScript(char *text)
     for (;;) {
         PNode *n;
         skip();
-        if (!*src) break;
+        if (!*src) {
+            if ((char *)src == text + len) break;
+            syntax(line, S(MSG_ERR_CLAUSE));    /* a NUL: not a text file */
+        }
         if (*src == ')') syntax(line, S(MSG_ERR_PAREN));
         if (*src != '(') syntax(line, S(MSG_ERR_CLAUSE));
         n = parseItem(0);

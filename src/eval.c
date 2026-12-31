@@ -106,6 +106,12 @@ static Value fnIf(PNode *k, int id);
 static Value fnSelect(PNode *k, int id);
 static Value fnLoop(PNode *k, int until);
 
+static void checkStack(void)
+{
+    volatile UBYTE here;
+    if (&here < G.stackLow) fail(E_SCRIPT, "%s", S(MSG_ERR_DEEP));
+}
+
 static void addParam(Args *a, PNode *h)
 {
     Param *p = tmpAlloc(sizeof(*p)), **tail = &a->params;
@@ -133,6 +139,7 @@ static BOOL collectOne(PNode *k, Args *a, Value *v)
     const Builtin *b;
 
     *v = nil();
+    checkStack();
     if (k->type != N_LIST) { *v = eval(k); return TRUE; }
     h = k->u.kids;
     if (h->type == N_LIST) {                    /* a block of statements */
@@ -253,6 +260,7 @@ Value eval(PNode *n)
         return v;
     }
     if (++G.depth > MAXDEPTH) fail(E_SCRIPT, "%s", S(MSG_ERR_DEEP));
+    checkStack();
     G.line = n->line;
     mark = tmpMark();
     v = call(n);
@@ -341,6 +349,7 @@ static Value fnTrace(PNode *kids, int id) { return nil(); }
 static Value fnRetrace(PNode *kids, int id)
 {
     if (ntrace < 2) return nil();               /* nowhere to go back to */
+    guiPoll();                                  /* it may be an endless loop */
     ntrace--;
     G.err = E_RETRACE;
     rethrow();

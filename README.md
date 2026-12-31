@@ -32,6 +32,10 @@ Known differences:
 
 - `showmedia`, `setmedia`, `closemedia` and `effect` are accepted and do nothing.
 - `(compression)` in `copyfiles` stops with an error.
+- The return code tells how it went: 0, 10 after an abort, 20 after an error. The original always returns 0, so a Shell script
+  that calls Installer may need `FailAt 21` to carry on after a failed installation.
+- A file that is being replaced survives a failed or aborted copy, unless the disk has no room for both versions. The new one is
+  first written as `OInstall.tmp` in the same drawer.
 - `trap` returns 0 when nothing went wrong; the original returns a leftover value.
 - `copylib` also installs files without a version string if the destination does not exist yet.
 - `openwbobject` and friends need workbench.library 44; otherwise they return 0.

@@ -13,6 +13,7 @@ extern struct Library *WorkbenchBase;
 const char versionTag[] = "$VER: Installer " VERSTR " (" VERDATE ") OpenInstaller";
 
 #define STACKSIZE 65536
+#define STACKSPARE 16384                /* left for the pages and the OS */
 #define TEMPLATE "SCRIPT,APPNAME,MINUSER,DEFUSER,LOGFILE,LANGUAGE,NOPRETEND/S,NOLOG/S,NOPRINT/S"
 enum { A_SCRIPT, A_APP, A_MIN, A_DEF, A_LOG, A_LANG, A_NOPRETEND, A_NOLOG, A_NOPRINT, A_COUNT };
 
@@ -158,27 +159,36 @@ static void finalPage(const char *log)
     if (*t) guiMessage(NULL, t, S(MSG_PROCEED), NULL);
 }
 
-/* Run fn under an error handler; returns the error, 0 if none. */
+/* Run fn under an error handler; returns the error, 0 if none.  G.err alone
+ * would not do: it keeps errors that the script has trapped. */
 static int protect(void (*fn)(void))
 {
     Frame f;
+    int e;
     f.prev = G.frame;
     f.tmpMark = tmpMark();
     f.depth = G.depth;
-    G.err = E_NONE;
-    if (!setjmp(f.jb)) {
+    e = setjmp(f.jb);
+    if (!e) {
         G.frame = &f;
         fn();
-    }
+    } else e = G.err;
     G.frame = f.prev;
     G.depth = f.depth;
     tmpFree(f.tmpMark, NULL);
-    return G.err;
+    return e;
 }
+
+/* Show an error page, or a plain requester if there is no memory for it. */
+static void report(void (*page)(void))
+{
+    if (protect(page) == E_MEM) { guiClose(); fatalRequest(G.errMsg); }
+}
+
+static char *text;                      /* of the script, while it is parsed */
 
 static void setup(void)
 {
-    char *text;
     LONG len;
     initSymbols();
     setSymStr(G.sApp, *appName ? appName : (char *)FilePart(G.scriptName));
@@ -187,8 +197,7 @@ static void setup(void)
     setSymNum(G.sLevel, G.defUser);
     setSymStr(G.sDest, defaultDest());
     if (!(text = readFile(G.scriptName, &len))) { G.line = 0; fail(E_DOS, S(MSG_ERR_NOSCRIPT), G.scriptName); }
-    G.program = parseScript(text);
-    FreeVec(text);
+    G.program = parseScript(text, len);
 }
 
 static void execute(void)
@@ -222,13 +231,19 @@ static void abortPage(void)
 }
 
 static int rc;
+static struct StackSwapStruct sss;
+static UBYTE *stack;
 
 static void realMain(void)
 {
     int e;
+    G.stackLow = stack + STACKSPARE;
     G.percent = -1;
     rc = 0;
-    if (protect(setup)) { protect(startupError); rc = 20; }
+    e = protect(setup);
+    FreeVec(text);
+    text = NULL;
+    if (e) { report(startupError); rc = 20; }
     else {
         e = protect(execute);
         if (e == E_NONE || e == E_EXIT) protect(finish);
@@ -236,7 +251,7 @@ static void realMain(void)
             rc = e == E_ABORT || e == E_ABORTSTMT ? 10 : 20;
             setSymStr(G.sErrMsg, G.errMsg);
             if (e == E_ABORTSTMT) { if (*G.errMsg) protect(abortPage); }
-            else if (e != E_ABORT) { lastErr = e; protect(showError); }
+            else if (e != E_ABORT) { lastErr = e; report(showError); }
             if (G.onerror) protect(cleanup);
         }
     }
@@ -360,9 +375,7 @@ int main(int argc, char **argv)
         if (G.fromCLI) { PutStr((STRPTR)S(MSG_ERR_USAGE)); PutStr("\n"); }
         else fatalRequest(S(MSG_ERR_USAGE));
     } else {
-        static struct StackSwapStruct sss;
-        UBYTE *stack = AllocMem(STACKSIZE, MEMF_ANY);
-        if (stack) {
+        if ((stack = AllocMem(STACKSIZE, MEMF_ANY))) {
             sss.stk_Lower = stack;
             sss.stk_Upper = (ULONG)stack + STACKSIZE;
             sss.stk_Pointer = stack + STACKSIZE;

@@ -113,6 +113,7 @@ struct Globals {
     char errMsg[1024];
     LONG line;                  /* line being executed */
     int depth;                  /* evaluator nesting */
+    UBYTE *stackLow;            /* scripts may not nest beyond this */
 
     PNode *program, *onerror;
     BOOL hasWelcome;            /* script contains (welcome) */
@@ -150,7 +151,7 @@ void rethrow(void) NORETURN;
 
 /* ---- parse.c ---------------------------------------------------------- */
 Symbol *intern(const char *name);
-PNode *parseScript(char *text);
+PNode *parseScript(char *text, LONG len);
 
 /* ---- eval.c ----------------------------------------------------------- */
 Value eval(PNode *n);

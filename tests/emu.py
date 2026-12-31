@@ -5,7 +5,7 @@ Environment:
   KICKSTART   an A1200 Kickstart 3.1 ROM image
   WORKBENCH   a directory holding the unpacked Workbench 3.1 disk (e.g. xdftool workbench31.adf unpack DIR)
 """
-import json, os, shutil, socket, subprocess, sys, tempfile, time
+import json, os, re, shutil, socket, subprocess, sys, tempfile, time
 
 STARTUP = """C:SetPatch QUIET
 FailAt 21
@@ -28,7 +28,8 @@ def setting(name, default=None):
 
 class Emu:
     """A temporary machine: self.host is the drawer mounted as HOST:, self.sys the boot volume."""
-    def __init__(self, installer, script, args='APPNAME TestApp'):
+    def __init__(self, installer, script, args='APPNAME TestApp', disk='', fill=''):
+        """disk: options of a floppy, see floppy(); fill: KB of memory to use up before the Installer starts."""
         here = os.path.dirname(os.path.abspath(__file__))
         self.dir = d = tempfile.mkdtemp(prefix='openinstaller-')
         self.host, self.sys, self.t, self.n, self.p = d + '/host', d + '/sys', 0, 0, None
@@ -39,15 +40,18 @@ class Emu:
         with open(self.sys + '/S/Startup-Sequence', 'w') as f: f.write(STARTUP)
         with open(self.host + '/probe', 'w', encoding='latin1') as f: f.write(script)
         with open(self.host + '/go', 'w') as f:
-            f.write(f'InstallerT SCRIPT HOST:probe {args} >HOST:out\necho done >HOST:done\n')
+            if fill:
+                with open(self.host + '/fill', 'wb') as g: g.write(bytes(int(fill) * 1024))
+                f.write('C:Copy HOST:fill RAM:\n')
+            f.write(f'InstallerT SCRIPT HOST:probe {args} >HOST:out\necho >HOST:rc $RC\necho done >HOST:done\n')
         with open(d + '/c.toml', 'w') as f: f.write(f'''rom = "{setting('KICKSTART')}"
 [machine]
 profile = "A1200"
 [memory]
-fast = "8M"
+fast = "{'0' if fill else '8M'}"
 [audio]
 output_enabled = false
-[[filesys]]
+{self.floppy(disk) if disk else ''}[[filesys]]
 path = "{self.sys}"
 volume = "Workbench"
 bootpri = 6
@@ -66,6 +70,23 @@ volume = "HOST"
         host, port = info['listen'].rsplit(':', 1)
         self.f = socket.create_connection((host, int(port))).makefile('rw')
         self.call('hello', token=info['token'])
+
+    def floppy(self, options):
+        """A disk named TestDisk with "victim" (40000 bytes), "small" and "drawer/file" on it.
+        Options: free=KB leaves only that much space, ro protects it."""
+        adf, d = self.dir + '/d.adf', self.dir + '/disk'
+        o = dict(x.partition('=')[::2] for x in options.split())
+        os.makedirs(d + '/drawer')
+        for n, size in ('victim', 40000), ('small', 10), ('drawer/file', 10):
+            with open(f'{d}/{n}', 'w') as f: f.write(('old ' * size)[:size])
+        def xdf(*a): return subprocess.run(['xdftool', adf, *a], check=True, capture_output=True, text=True).stdout
+        xdf('create', '+', 'format', 'TestDisk', 'ffs', '+', 'write', d + '/victim', '+', 'write', d + '/small',
+            '+', 'makedir', 'drawer', '+', 'write', d + '/drawer/file', 'drawer/file')
+        if 'free' in o:
+            blocks = int(re.search(r'free: +(\d+)', xdf('info'))[1]) - 2 * int(o['free'])
+            with open(d + '/fill', 'wb') as f: f.write(bytes(512 * (blocks * 72 // 73 - 1)))
+            xdf('write', d + '/fill')
+        return f'[floppy]\nspeed = 0\n[floppy.df0]\npath = "{adf}"\nwrite_protected = {str("ro" in o).lower()}\n'
 
     def call(self, method, **params):
         self.n += 1

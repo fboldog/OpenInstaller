@@ -1,0 +1,142 @@
+@@ trap-end
+trapped 4
+@@ retrace-end
+3
+@@ retrace-abort
+endless
+[rc 10]
+@@ loop-abort
+endless
+[rc 10]
+@@ recursion
+58
+@@ recursion-params
+[rc 20]
+@@ syntax-string
+Unable to compile the script.
+
+Unterminated string in line 4.
+[rc 20]
+@@ syntax-paren
+Unable to compile the script.
+
+Unmatched parenthesis in line 5.
+[rc 20]
+@@ syntax-extra-paren
+Unable to compile the script.
+
+Unmatched parenthesis in line 3.
+[rc 20]
+@@ syntax-word
+Unable to compile the script.
+
+Clause expected in line 3.
+[rc 20]
+@@ syntax-empty
+Unable to compile the script.
+
+Empty clause in line 3.
+[rc 20]
+@@ syntax-nul
+Unable to compile the script.
+
+Clause expected in line 3.
+[rc 20]
+@@ syntax-binary
+Unable to compile the script.
+
+Clause expected in line 3.
+[rc 20]
+@@ empty-script
+
+@@ long-values
+255 
+255 
+0 1 a/b 
+0 5121
+@@ full-replace
+[out2]
+victim 40000
+small 10
+drawer Dir
+fill 832512
+@@ full-replace-bigger
+[out2]
+victim 40010
+small 10
+drawer Dir
+fill 781824
+@@ full-keeps-old
+4 copyfiles: couldn't copy to "TestDisk:victim" 221
+[out2]
+victim 40000
+small 10
+drawer Dir
+fill 832512
+@@ full-new
+4 copyfiles: couldn't copy to "TestDisk:drawer/victim" 221
+[out2]
+victim 40000
+small 10
+drawer Dir
+fill 832512
+file 10
+@@ full-nofail
+TestDisk:drawer
+[out2]
+file 10
+@@ full-textfile
+4 Can't write file "TestDisk:small" 221
+[out2]
+victim 40000
+small 10
+drawer Dir
+fill 832512
+@@ protected-disk
+4 copyfiles: couldn't copy to "TestDisk:victim" 214
+[out2]
+victim 40000
+small 10
+drawer Dir
+@@ protected-makedir
+4 makedir: couldn't create drawer "TestDisk:new" 214 0 1
+@@ abort-keeps-old
+[out2]
+small 10
+
+[rc 10]
+@@ copy-to-itself
+TestDisk: 
+TestDisk:drawer/sub
+[out2]
+victim 40000
+small 10
+drawer Dir
+fill 741376
+sub Dir
+file 10
+file 10
+sub Dir
+file 10
+@@ replace-attributes
+[out2]
+small 8 ----rwed oldnote
+victim 3 -s--rwed 
+drawer Dir ----rwed 
+fill 741376 ----rwed
+@@ replace-drawer
+4 203 2
+@@ textfile-self
+[out2]
+old old olxyz
+@@ startup-keeps-bak
+[out2]
+old
+;BEGIN x
+new
+;END x
+mine
+@@ no-memory-start
+[rc 20]
+@@ no-memory
+[rc 20]

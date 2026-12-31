@@ -12,6 +12,10 @@ A case may start with comments that control the run:
   ; args: MINUSER AVERAGE      Shell arguments (default APPNAME TestApp; the user level is then novice)
   ; do: return click:382,243   what the user does, once the first page is up.  Steps: return, esc, help,
                                key:RAWCODE, click:X,Y, type:TEXT (_ is a space), wait:SECONDS, shot
+  ; disk: free=20 ro           insert a floppy, see Emu.floppy()
+  ; fill: 1500                 a machine without fast memory, and this many KB of the 2 MB already used
+  ; bare:                      run the script exactly as it is; normally (exit (quiet)) follows it
+The result ends with [rc N] if the Installer returned an error.
 """
 import argparse, glob, os, re
 from concurrent.futures import ThreadPoolExecutor
@@ -38,9 +42,10 @@ def perform(e, step, shot):
 
 def result(script, installer, name='', shots=None):
     steps = header(script, 'do').split()
-    own_pages = '(welcome' in script
-    e = Emu(installer, ('' if own_pages else '(if 0 (welcome))\n') + script + '\n(exit (quiet))\n',
-            'APPNAME TestApp ' + header(script, 'args'))
+    text = script
+    if '\n; bare:' not in '\n' + script:
+        text = ('' if '(welcome' in script else '(if 0 (welcome))\n') + script + '\n(exit (quiet))\n'
+    e = Emu(installer, text, 'APPNAME TestApp ' + header(script, 'args'), header(script, 'disk'), header(script, 'fill'))
     n = 0
     def shot():
         nonlocal n
@@ -52,6 +57,8 @@ def result(script, installer, name='', shots=None):
         while not e.done() and e.t < end: e.run(.5)
         out = re.sub(r'^Installer .*\n+', '', e.read('out').rstrip())       # banner of the original
         if e.read('out2'): out += '\n[out2]\n' + e.read('out2')
+        rc = e.read('rc').strip()
+        if rc not in ('', '0'): out += f'\n[rc {rc}]'
         if not e.done(): shot()
         return (out + ('' if e.done() else BLOCKED)).strip() + '\n'
     finally: e.close()

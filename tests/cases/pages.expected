@@ -28,6 +28,7 @@ Startup-Sequence
 RAM: 8
 @@ disk
 x
+[rc 10]
 @@ welcome
 2 0
 @@ many
@@ -82,13 +83,15 @@ echo foo
 1
 @@ abort-yes
 cleanup
+[rc 10]
 @@ abort-close
-
+[rc 10]
 @@ abort-copy
 1 
 after
 @@ error
 cleanup 205
+[rc 20]
 @@ message-exit
 shown
 @@ disk-late

@@ -68,5 +68,7 @@ second start
 before
 [out2]
 onerror ran
+
+[rc 10]
 @@ protected-force-askuser-novice
 8

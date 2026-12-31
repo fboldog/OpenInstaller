@@ -61,7 +61,7 @@ Known differences:
 
 ## Tests
 
-`make test` runs 280 small scripts, each in its own headless [Copperline](https://github.com/CopperlineHQ/Copperline) emulator, and
+`make test` runs 282 small scripts, each in its own headless [Copperline](https://github.com/CopperlineHQ/Copperline) emulator, and
 compares the output with recorded results (under a minute on a fast PC). You supply the emulator, a Kickstart 3.1 ROM and
 Workbench 3.1 files; see `tests/emu.py`. Some cases also press keys and click through the pages; `--shots DIR` saves screenshots.
 Others use full, write-protected or missing disks, little memory and broken scripts; `tests/run.py` explains their header lines.

@@ -140,3 +140,9 @@ mine
 [rc 20]
 @@ no-memory
 [rc 20]
+@@ askdisk-insert
+1 
+10
+@@ askdisk-again
+10 
+1 10

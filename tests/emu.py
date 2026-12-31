@@ -77,7 +77,7 @@ volume = "HOST"
 
     def floppy(self, options):
         """A disk named TestDisk with "victim" (40000 bytes), "small" and "drawer/file" on it.
-        Options: free=KB leaves only that much space, ro protects it."""
+        Options: free=KB leaves only that much space, ro protects it, out leaves it out of the drive until insert()."""
         adf, d = self.dir + '/d.adf', self.dir + '/disk'
         o = dict(x.partition('=')[::2] for x in options.split())
         os.makedirs(d + '/drawer')
@@ -90,7 +90,8 @@ volume = "HOST"
             blocks = int(re.search(r'free: +(\d+)', xdf('info'))[1]) - 2 * int(o['free'])
             with open(d + '/fill', 'wb') as f: f.write(bytes(512 * (blocks * 72 // 73 - 1)))
             xdf('write', d + '/fill')
-        return f'[floppy]\nspeed = 0\n[floppy.df0]\npath = "{adf}"\nwrite_protected = {str("ro" in o).lower()}\n'
+        return f'[floppy]\nspeed = 0\n' + (
+            '' if 'out' in o else f'[floppy.df0]\npath = "{adf}"\nwrite_protected = {str("ro" in o).lower()}\n')
 
     def call(self, method, **params):
         self.n += 1
@@ -115,6 +116,8 @@ volume = "HOST"
         self.run(.1)
         self.call('input.mouse', dx=0, dy=0, left=True); self.run(.12)
         self.call('input.mouse', dx=0, dy=0, left=False); self.run(.5)
+    def insert(self): self.call('media.floppy.insert', drive=0, path=self.dir + '/d.adf'); self.run(4)
+    def eject(self): self.call('media.floppy.eject', drive=0); self.run(1)
     def done(self): return os.path.exists(self.host + '/done')
     def read(self, name):
         try: return open(f'{self.host}/{name}', encoding='latin1').read()

@@ -11,8 +11,9 @@ Every case runs in an emulator of its own, JOBS at a time (default: up to 12).  
 A case may start with comments that control the run:
   ; args: MINUSER AVERAGE      Shell arguments (default APPNAME TestApp; the user level is then novice)
   ; do: return click:382,243   what the user does, once the first page is up.  Steps: return, esc, help,
-                               key:RAWCODE, click:X,Y, type:TEXT (_ is a space), wait:SECONDS, shot
-  ; disk: free=20 ro           insert a floppy, see Emu.floppy()
+                               key:RAWCODE, click:X,Y, type:TEXT (_ is a space), wait:SECONDS, shot,
+                               insert, eject (the floppy)
+  ; disk: free=20 ro           a floppy, see Emu.floppy()
   ; fill: 1500                 a machine without fast memory, and this many KB of the 2 MB already used
   ; bare:                      run the script exactly as it is; normally (exit (quiet)) follows it
 The result ends with [rc N] if the Installer returned an error.
@@ -38,6 +39,7 @@ def perform(e, step, shot):
     elif kind == 'type': e.type(arg.replace('_', ' '))
     elif kind == 'wait': e.run(float(arg))
     elif kind == 'shot': shot()
+    elif kind in ('insert', 'eject'): getattr(e, kind)()
     else: raise ValueError('unknown step ' + step)
 
 def result(script, installer, name='', shots=None):

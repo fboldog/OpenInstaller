@@ -93,19 +93,20 @@ static int options(Args *a)
         { "force", O_FORCE }, { "askuser", O_ASKUSER } };
     Param *p;
     int o = 0, i, k;
+    /* (delopts) only cancels defaults, and there are none: like the original
+     * it does not undo an (optional) of the same statement */
     for (p = a->params; p; p = p->next) {
-        if (p->id != P_OPTIONAL && p->id != P_DELOPTS) continue;
+        if (p->id != P_OPTIONAL) continue;
         for (i = 0; i < p->n; i++)
             for (k = 0; k < 5; k++)
-                if (!stricmpLatin(toStr(p->v[i]), t[k].n)) {
-                    if (p->id == P_DELOPTS) o &= ~t[k].f;
-                    else o |= t[k].f;
-                }
+                if (!stricmpLatin(toStr(p->v[i]), t[k].n)) o |= t[k].f;
     }
     return o;
 }
 
-/* Make an existing file replaceable.  1 = go on, 0 = leave it alone. */
+/* Make an existing file replaceable.  1 = go on, 0 = it is protected,
+ * -1 = the user wants to keep it.  (askuser) asks even together with
+ * (force), except in novice mode. */
 static int unprotect(const char *name, int opts)
 {
     struct FileInfoBlock *fib;
@@ -118,10 +119,9 @@ static int unprotect(const char *name, int opts)
     }
     UnLock(l);
     if (!(prot & (FIBF_DELETE | FIBF_WRITE))) return 1;
-    if (!(opts & O_FORCE)) {
-        if (!(opts & O_ASKUSER) || userLevel() == NOVICE) return 0;
-        if (guiMessage(NULL, tfmt(S(MSG_ASK_UNPROTECT), name), S(MSG_YES), S(MSG_NO)) != R_OK) return 0;
-    }
+    if ((opts & O_ASKUSER) && userLevel() != NOVICE) {
+        if (guiMessage(NULL, tfmt(S(MSG_ASK_UNPROTECT), name), S(MSG_YES), S(MSG_NO)) != R_OK) return -1;
+    } else if (!(opts & O_FORCE)) return 0;
     return SetProtection((STRPTR)name, 0) != 0;
 }
 
@@ -129,7 +129,7 @@ static int unprotect(const char *name, int opts)
 
 static struct { ULONG done, total; BOOL gauge; } job;
 
-enum { C_OK, C_ERROR, C_PROTECTED };
+enum { C_OK, C_ERROR, C_PROTECTED, C_SKIPPED };
 
 /* Copy one file in CLONE mode.  Errors are returned, never thrown, while
  * files are open; the user can still abort between blocks. */
@@ -143,7 +143,10 @@ static int copyFile(const char *from, const char *to, int opts)
     int r = C_ERROR;
     BOOL aborted = FALSE;
 
-    if (!unprotect(to, opts)) { SetIoErr(ERROR_DELETE_PROTECTED); return C_PROTECTED; }
+    switch (unprotect(to, opts)) {
+    case 0: SetIoErr(ERROR_DELETE_PROTECTED); return C_PROTECTED;
+    case -1: return C_SKIPPED;
+    }
     if (!(buf = AllocVec(bs, MEMF_ANY)) && !(buf = AllocVec(bs = 2048, MEMF_ANY))) {
         SetIoErr(ERROR_NO_FREE_STORE);
         return C_ERROR;
@@ -185,7 +188,7 @@ static void copyOne(const char *from, const char *to, int opts, const char *who)
     if (r == C_OK) return;
     io = IoErr();
     logf_(S(MSG_LOG_NOCOPY), from, to);
-    if ((opts & O_NOFAIL) || (r == C_PROTECTED && (opts & O_OKNODELETE))) return;
+    if (r == C_SKIPPED || (opts & O_NOFAIL) || (r == C_PROTECTED && (opts & O_OKNODELETE))) return;
     SetIoErr(io);
     failDos(S(MSG_ERR_COPY), who, to);
 }
@@ -309,7 +312,7 @@ static Value fnCopyfiles(Args *a, int id)
 
     if (param(a, P_COMPRESSION)) fail(E_ARGS, "%s", S(MSG_ERR_COMPRESSION));
     if (!type) {
-        if (opts & O_NOFAIL) return str(dst);
+        if (opts & O_NOFAIL) return nil();
         failDos(S(MSG_ERR_SOURCE), a->name, src);
     }
     if (type == 1) {
@@ -544,7 +547,7 @@ static Value fnMakedir(Args *a, int id)
 
 static BOOL deleteOne(const char *name, int opts)
 {
-    BOOL ok = unprotect(name, opts) && DeleteFile((STRPTR)name);
+    BOOL ok = unprotect(name, opts) > 0 && DeleteFile((STRPTR)name);
     logf_(ok ? S(MSG_LOG_DELETE) : S(MSG_LOG_NODELETE), name);
     return ok;
 }

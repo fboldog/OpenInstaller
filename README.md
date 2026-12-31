@@ -1,3 +1,7 @@
+# Archived
+Why? After talk with [Chucky](https://github.com/ChuckyGang/), his [NewInstall](https://github.com/ChuckyGang/NewInstall) is much better and much more. 
+So instead of meaningless fragmentation, use his tool.
+
 # OpenInstaller
 
 A free implementation of the AmigaOS *Installer*, the program that runs installation scripts. The user interface

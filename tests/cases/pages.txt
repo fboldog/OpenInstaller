@@ -1,0 +1,203 @@
+@@ choice
+; args: MINUSER AVERAGE
+; do: return
+(debug (askchoice (prompt "p") (choices "one" "two" "three") (default 1)))
+@@ options
+; args: MINUSER AVERAGE
+; do: return
+(debug (askoptions (prompt "p") (choices "one" "two" "three") (default 1)))
+@@ bool
+; args: MINUSER AVERAGE
+; do: click:505,227 click:255,227 return
+(debug (askbool (prompt "p") (default 1))) (debug (askbool (prompt "p") (default 0)))
+(debug (askbool (prompt "p") (choices "Red" "Blue")))
+@@ number
+; args: MINUSER AVERAGE
+; do: type:9 return key:0x41 key:0x41 type:7 return return
+(debug (asknumber (prompt "p") (range 1 50) (default 32)))
+@@ string
+; args: MINUSER AVERAGE
+; do: key:0x41 type:_way return
+(debug (askstring (prompt "p") (default "hey")))
+@@ help-keeps-input
+; args: MINUSER AVERAGE
+; do: type:XY click:255,243 return return
+(debug (askstring (prompt "p") (help "h") (default "hey")))
+@@ dir-parent
+; args: MINUSER AVERAGE
+; do: click:200,78 click:215,210 click:382,227
+(debug (askdir (prompt "p") (default "SYS:Prefs")))
+@@ file
+; args: MINUSER AVERAGE
+; do: click:200,114 click:382,227
+(debug (askfile (prompt "p") (default "HOST:")))
+@@ file-missing
+; args: MINUSER AVERAGE
+; do: return return click:215,210 click:200,78 click:200,78 return
+(debug (askfile (prompt "p") (default "SYS:Prefs")))
+@@ copylist
+; args: MINUSER AVERAGE
+; do: click:200,105 click:255,227
+(copyfiles (prompt "cp") (source "SYS:S") (dest "RAM:x") (all) (confirm "average"))
+(foreach "RAM:x" "#?" (debug @each-name))
+@@ askuser
+; args: MINUSER AVERAGE
+; do: return
+(copyfiles (source "HOST:s1") (dest "RAM:")) (protect "RAM:s1" "-d")
+(debug (copyfiles (source "HOST:s8") (newname "s1") (dest "RAM:") (optional "askuser")) (getsize "RAM:s1"))
+@@ disk
+; args: MINUSER AVERAGE
+; do: return esc return return
+(debug "x") (askdisk (prompt "Insert it") (dest "NOVOL")) (debug "not reached")
+@@ welcome
+; args: MINUSER NOVICE
+; do: click:210,170 return return
+(welcome "hi") (debug @user-level @pretend)
+@@ many
+; args: MINUSER AVERAGE
+; do: return return
+(debug (askchoice (choices "a" "b" "c" "d" "e" "f" "g" "h" "i" "j" "k" "l" "m" "n" "o" "p" "q" "r" "s" "t") (default 18)))
+@@ choice-click
+; args: MINUSER AVERAGE
+; do: click:357,155 return
+(debug (askchoice (prompt "p") (choices "one" "two" "three") (default 0)))
+@@ choice-hidden
+; args: MINUSER AVERAGE
+; do: click:357,153 return
+(debug (askchoice (prompt "p") (choices "one" "" "three" "four") (default 0)))
+@@ options-click
+; args: MINUSER AVERAGE
+; do: click:358,143 click:358,156 click:358,130 return
+(debug (askoptions (prompt "p") (choices "one" "two" "three") (default 1)))
+@@ options-all
+; args: MINUSER AVERAGE
+; do: return
+(debug (askoptions (prompt "p") (choices "one" "two" "three")))
+@@ dir-enter
+; args: MINUSER AVERAGE
+; do: click:200,87 return
+(debug (askdir (prompt "p") (default "SYS:Prefs")))
+@@ dir-drives
+; args: MINUSER AVERAGE
+; do: click:382,210 click:200,78 return
+(debug (askdir (prompt "p") (default "SYS:Prefs")))
+@@ dir-typed
+; args: MINUSER AVERAGE
+; do: click:500,194 type:/Presets return return
+(debug (askdir (prompt "p") (default "SYS:Prefs")))
+@@ dir-new
+; args: MINUSER AVERAGE
+; do: click:547,210 type:new/deep return return
+(debug (askdir (prompt "p") (default "RAM:")) (exists "RAM:new/deep") (exists "RAM:new/deep.info"))
+@@ dir-new-cancel
+; args: MINUSER AVERAGE
+; do: click:547,210 type:new click:505,243 return
+(debug (askdir (prompt "p") (default "RAM:")) (exists "RAM:new"))
+@@ dir-create
+; args: MINUSER AVERAGE
+; do: click:500,194 type:zz return return click:255,243
+(debug (askdir (prompt "p") (default "RAM:")) (exists "RAM:zz"))
+@@ dir-nearest
+; args: MINUSER AVERAGE
+; do: return
+(debug (askdir (prompt "p") (default "SYS:Prefs/no/such/drawer")))
+@@ dir-newpath
+; args: MINUSER AVERAGE
+; do: return
+(debug (askdir (prompt "p") (default "SYS:Prefs/no/such") (newpath)) (exists "SYS:Prefs/no"))
+@@ dir-disk
+; args: MINUSER AVERAGE
+; do: click:200,78 return
+(debug (askdir (prompt "p") (default "SYS:Prefs") (disk)))
+@@ back
+; args: MINUSER AVERAGE
+; do: click:505,227
+(debug "r" (askchoice (prompt "p") (choices "a" "b") (default 1) (back (debug "went back"))))
+@@ back-retrace
+; args: MINUSER AVERAGE
+; do: return click:547,227 click:357,155 return click:255,227
+(set n 0)
+(trace)
+(set n (+ n 1))
+(set a (askchoice (prompt "p") (choices "one" "two" "three") (default 0)))
+(trace)
+(set b (askbool (prompt "q") (back (retrace))))
+(debug n a b)
+@@ skip
+; args: MINUSER AVERAGE
+; do: click:505,227
+(debug (copyfiles (prompt "cp") (source "SYS:S") (dest "RAM:x") (all) (confirm "average")))
+(debug (exists "RAM:x"))
+@@ copylib-confirm
+; args: MINUSER AVERAGE
+; do: return click:505,227
+(debug (copylib (prompt "a") (source "LIBS:version.library") (dest "RAM:x") (confirm "average")) (exists "RAM:x/version.library"))
+(debug (copylib (prompt "b") (source "LIBS:asl.library") (dest "RAM:x") (confirm "average")) (exists "RAM:x/asl.library"))
+@@ makedir-confirm
+; args: MINUSER AVERAGE
+; do: return click:505,227
+(makedir "RAM:a" (prompt "p") (confirm "average")) (makedir "RAM:b" (prompt "p") (confirm "average")) (debug (exists "RAM:a") (exists "RAM:b"))
+@@ startup
+; args: MINUSER AVERAGE
+; do: return
+(startup "Foo" (prompt "p") (command "echo foo\n"))
+(run "C:Copy S:User-Startup HOST:out2")
+@@ askuser-no
+; args: MINUSER AVERAGE
+; do: click:505,243
+(copyfiles (source "HOST:s1") (dest "RAM:")) (protect "RAM:s1" "-d")
+(copyfiles (source "HOST:s8") (newname "s1") (dest "RAM:") (optional "askuser")) (debug (getsize "RAM:s1"))
+@@ abort-no
+; args: MINUSER AVERAGE
+; do: esc click:505,243 return
+(debug (askbool (prompt "p") (default 1)))
+@@ abort-yes
+; args: MINUSER AVERAGE
+; do: click:505,243 return return
+(onerror (debug "cleanup")) (askbool (prompt "p")) (debug "not reached")
+@@ abort-close
+; args: MINUSER AVERAGE
+; do: click:135,48 return return
+(message "p") (debug "not reached")
+@@ abort-copy
+; args: MINUSER AVERAGE
+; do: wait:.3 click:382,243 wait:1 return wait:1 return
+(debug (trap 1 (copyfiles (prompt "p") (source "SYS:") (dest "RAM:x") (all))))
+(debug "after")
+@@ error
+; args: MINUSER AVERAGE
+; do: return
+(onerror (debug "cleanup" @ioerr)) (copyfiles (source "SYS:nope") (dest "RAM:x")) (debug "not reached")
+@@ message-exit
+; args: MINUSER AVERAGE
+; do: return return
+(message "one") (debug "shown") (exit "bye")
+@@ disk-late
+; args: MINUSER AVERAGE
+; do: return wait:4 return
+(textfile (dest "HOST:late") (append "C:Wait 6\nAssign LATE: HOST:\n"))
+(run "Run >NIL: <NIL: Execute HOST:late")
+(debug (askdisk (prompt "p") (dest "LATE") (newname "NEWN") (assigns)) (exists "NEWN:s1"))
+@@ welcome-pretend
+; args: MINUSER NOVICE LOGFILE HOST:out2
+; do: click:210,160 return click:305,123 click:345,167 return
+(welcome) (makedir "RAM:x") (copyfiles (source "HOST:s1") (dest "RAM:x")) (debug @user-level @pretend (exists "RAM:x"))
+@@ welcome-novice-log
+; args: LOGFILE HOST:out2
+; do: return
+(welcome) (transcript "my " "line") (copyfiles (source "HOST:s1") (dest "RAM:x")) (delete "RAM:x/s1") (debug @user-level)
+@@ welcome-expert
+; args: MINUSER EXPERT
+; do: return return click:505,227
+(welcome) (makedir "RAM:x" (prompt "p") (confirm)) (debug @user-level (exists "RAM:x"))
+@@ askuser-force-no
+; args: MINUSER AVERAGE
+; do: click:505,243
+(copyfiles (source "HOST:s1") (dest "RAM:")) (protect "RAM:s1" "-d")
+(copyfiles (source "HOST:s8") (newname "s1") (dest "RAM:") (optional "force" "askuser")) (debug (getsize "RAM:s1"))
+@@ askuser-delete
+; args: MINUSER AVERAGE
+; do: click:505,243 return
+(copyfiles (source "HOST:s1") (dest "RAM:")) (protect "RAM:s1" "-d")
+(delete "RAM:s1" (optional "force" "askuser")) (debug (exists "RAM:s1"))
+(delete "RAM:s1" (optional "askuser")) (debug (exists "RAM:s1"))

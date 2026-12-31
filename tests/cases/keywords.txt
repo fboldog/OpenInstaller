@@ -1,0 +1,107 @@
+@@ lege
+(debug (<= 1 2) (<= 2 2) (<= 3 2) (>= 1 2) (>= 2 2) (>= 3 2) (<= "a" "b") (>= "a" "b") (<= -1 0) (>= -1 0))
+@@ shiftrght
+(debug (shiftrght 256 4) (shiftright 256 4))
+@@ helptexts
+(debug (> (strlen @askchoice-help) 20) (> (strlen @askdir-help) 20) (> (strlen @askdisk-help) 20) (> (strlen @askfile-help) 20))
+(debug (> (strlen @asknumber-help) 20) (> (strlen @askoptions-help) 20) (> (strlen @askstring-help) 20) (> (strlen @copyfiles-help) 20))
+(debug (> (strlen @copylib-help) 20) (> (strlen @makedir-help) 20) (> (strlen @startup-help) 20))
+@@ retrace
+(set n 0) (set log "")
+(trace)
+(set n (+ n 1)) (set log (cat log "a"))
+(trace)
+(set log (cat log "b"))
+(if (< n 3) (retrace))
+(debug n log)
+@@ retrace-nested
+(set n 0)
+(trace)
+(set n (+ n 1))
+(trace)
+(if 1 ((if 1 ((if (< n 4) (retrace))))))
+(debug n)
+@@ retrace-none
+(retrace) (debug "went on")
+@@ retrace-proc
+(set n 0)
+(procedure again (if (< n 3) (retrace)))
+(trace)
+(set n (+ n 1))
+(trace)
+(again)
+(debug n)
+@@ nofail
+(debug (copyfiles (source "SYS:nope") (dest "RAM:x") (optional "nofail")) (exists "RAM:x"))
+(debug (copylib (source "SYS:nope") (dest "RAM:x") (optional "nofail")))
+(copyfiles (source "SYS:") (dest "RAM:x") (choices "nope" "Disk.info") (optional "nofail"))
+(debug (exists "RAM:x/Disk.info"))
+@@ nofail-protected
+(copyfiles (source "HOST:s1") (dest "RAM:")) (protect "RAM:s1" "-d")
+(debug (copyfiles (source "HOST:s8") (newname "s1") (dest "RAM:") (optional "nofail"))) (debug (getsize "RAM:s1"))
+@@ protected-plain
+(copyfiles (source "HOST:s1") (dest "RAM:")) (protect "RAM:s1" "-d")
+(debug (trap 15 (copyfiles (source "HOST:s8") (newname "s1") (dest "RAM:"))) (getsize "RAM:s1"))
+@@ protected-oknodelete
+(copyfiles (source "HOST:s1") (dest "RAM:")) (protect "RAM:s1" "-d")
+(debug (trap 15 (copyfiles (source "HOST:s8") (newname "s1") (dest "RAM:") (optional "oknodelete"))) (getsize "RAM:s1"))
+@@ protected-force
+(copyfiles (source "HOST:s1") (dest "RAM:")) (protect "RAM:s1" "-d")
+(debug (trap 15 (copyfiles (source "HOST:s8") (newname "s1") (dest "RAM:") (optional "force"))) (getsize "RAM:s1"))
+@@ protected-askuser-novice
+(copyfiles (source "HOST:s1") (dest "RAM:")) (protect "RAM:s1" "-d")
+(debug (trap 15 (copyfiles (source "HOST:s8") (newname "s1") (dest "RAM:") (optional "askuser"))) (getsize "RAM:s1"))
+@@ delopts
+(copyfiles (source "HOST:s1") (dest "RAM:")) (protect "RAM:s1" "-d")
+(debug (trap 15 (copyfiles (source "HOST:s8") (newname "s1") (dest "RAM:") (optional "force" "nofail") (delopts "force"))) (getsize "RAM:s1"))
+@@ delete-protected
+(copyfiles (source "HOST:s1") (dest "RAM:")) (protect "RAM:s1" "-d")
+(debug (trap 15 (delete "RAM:s1" (optional "nofail"))) (exists "RAM:s1"))
+(debug (trap 15 (delete "RAM:s1" (optional "force"))) (exists "RAM:s1"))
+@@ fonts
+(makedir "RAM:f/foo") (textfile (dest "RAM:f/foo.font") (append "x")) (textfile (dest "RAM:f/foo/8") (append "x"))
+(textfile (dest "RAM:f/bar.font") (append "x"))
+(copyfiles (source "RAM:f") (dest "RAM:g") (choices "foo") (fonts))
+(copyfiles (source "RAM:f") (dest "RAM:h") (choices "foo"))
+(debug (exists "RAM:g/foo.font") (exists "RAM:g/foo/8") (exists "RAM:g/bar.font") (exists "RAM:h/foo.font") (exists "RAM:h/foo/8"))
+@@ nogauge
+(copyfiles (source "SYS:S") (dest "RAM:x") (all) (nogauge)) (debug (exists "RAM:x/Startup-Sequence"))
+@@ querydisplay
+(debug (querydisplay "screen" "width") (querydisplay "screen" "height") (querydisplay "screen" "depth") (querydisplay "screen" "colors"))
+(debug (querydisplay "window" "width") (querydisplay "window" "height") (querydisplay "window" "left") (querydisplay "window" "right") (querydisplay "window" "upper") (querydisplay "window" "lower"))
+@@ rexx-missing
+(debug (trap 15 (rexx "HOST:t.rexx")))
+@@ rexx
+(textfile (dest "HOST:t.rexx") (append "/* */\nparse arg a\ncall open('o','HOST:out2','w')\ncall writeln('o','rexx' a)\nexit 5\n"))
+(run "SYS:System/RexxMast >NIL:")
+(debug (rexx "HOST:t.rexx" "one" "two"))
+@@ defaulttool
+(copyfiles (source "SYS:Disk.info") (dest "RAM:"))
+(tooltype (dest "RAM:Disk") (setdefaulttool "C:" "Foo") (setstack 9000) (settooltype "ABC" "def") (setposition 12 34))
+(iconinfo (dest "RAM:Disk") (getdefaulttool "t") (getstack "s") (gettooltype "ABC" "a") (getposition "x" "y"))
+(debug t s a x y)
+@@ swapcolors
+(copyfiles (source "SYS:Disk.info") (dest "RAM:"))
+(debug (tooltype (dest "RAM:Disk") (swapcolors) (settooltype "A" "1")) (exists "RAM:Disk.info"))
+@@ media
+(debug (effect "center" "horizontal" $ff $0) (showmedia "m" "SYS:x" "center" "small" "") (setmedia "m" "play") (closemedia "m"))
+@@ wbobject-old
+(debug (openwbobject "SYS:Prefs") (showwbobject "SYS:Prefs") (closewbobject "SYS:Prefs"))
+@@ compression
+(debug (trap 15 (copyfiles (source "HOST:s1") (dest "RAM:") (compression))) (exists "RAM:s1"))
+@@ askdisk-present
+(debug (askdisk (prompt "x") (help "h") (dest "HOST") (newname "NEWN")) (exists "NEWN:s1"))
+(debug (askdisk (prompt "x") (help "h") (dest "ENV") (assigns)))
+@@ reboot
+(if (exists "HOST:flag") (debug "second start") ((textfile (dest "HOST:flag") (append "x")) (reboot) (debug "still here")))
+@@ onerror-trap
+(onerror (textfile (dest "HOST:out2") (append "onerror ran\n")))
+(debug (trap 15 (copyfiles (source "SYS:nope") (dest "RAM:x"))))
+@@ onerror-abort
+; do: return return
+(onerror (textfile (dest "HOST:out2") (append "onerror ran\n")))
+(debug "before")
+(abort "stop")
+@@ protected-force-askuser-novice
+(copyfiles (source "HOST:s1") (dest "RAM:")) (protect "RAM:s1" "-d")
+(copyfiles (source "HOST:s8") (newname "s1") (dest "RAM:") (optional "force" "askuser")) (debug (getsize "RAM:s1"))

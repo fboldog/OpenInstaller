@@ -1,0 +1,72 @@
+@@ lege
+1 1 0 0 1 1 1 0 1 0
+@@ shiftrght
+16 16
+@@ helptexts
+1 1 1 1 
+1 1 1 1 
+1 1 1
+@@ retrace
+3 ababab
+@@ retrace-nested
+4
+@@ retrace-none
+went on
+@@ retrace-proc
+3
+@@ nofail
+<NIL> 0 
+<NIL> 
+1
+@@ nofail-protected
+RAM: 
+1
+@@ protected-plain
+4 1
+@@ protected-oknodelete
+0 1
+@@ protected-force
+0 8
+@@ protected-askuser-novice
+4 1
+@@ delopts
+0 8
+@@ delete-protected
+0 1 
+0 0
+@@ fonts
+1 1 0 0 1
+@@ nogauge
+1
+@@ querydisplay
+640 256 2 4 
+508 200 4 4 11 2
+@@ rexx-missing
+5
+@@ rexx
+5
+[out2]
+rexx one two
+@@ defaulttool
+C:Foo 9000 def 12 34
+@@ swapcolors
+<NIL> 1
+@@ media
+0 0 0 0
+@@ wbobject-old
+0 0 0
+@@ compression
+5 0
+@@ askdisk-present
+1 1 
+1
+@@ reboot
+second start
+@@ onerror-trap
+4
+@@ onerror-abort
+before
+[out2]
+onerror ran
+@@ protected-force-askuser-novice
+8

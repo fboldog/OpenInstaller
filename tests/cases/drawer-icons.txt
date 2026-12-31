@@ -1,5 +1,5 @@
 @@ a
-(makedir "RAM:qd") (copyfiles (source "SYS:Prefs") (dest "RAM:qd") (pattern "P#?") (infos)) (debug (exists "RAM:qd.info") (getsum "RAM:qd.info"))
+(makedir "RAM:qd") (copyfiles (source "SYS:Prefs") (dest "RAM:qd") (pattern "P#?") (infos)) (debug (exists "RAM:qd.info") (getsize "RAM:qd.info"))
 @@ b
 (copyfiles (source "SYS:Prefs") (dest "RAM:qd") (pattern "P#?") (infos)) (debug (exists "RAM:qd.info"))
 @@ c

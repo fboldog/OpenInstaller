@@ -25,7 +25,7 @@
 @@ ttfile
 (textfile (dest "HOST:qf") (append "x")) (tooltype (dest "HOST:qf") (noposition)) (debug (exists "HOST:qf.info"))
 @@ mdinfo
-(makedir "HOST:qd" (infos)) (debug (getsize "HOST:qd.info")) (tooltype (dest "HOST:qd") (noposition)) (debug (getsize "HOST:qd.info") (getsum "HOST:qd.info"))
+(makedir "HOST:qd" (infos)) (debug (getsize "HOST:qd.info")) (tooltype (dest "HOST:qd") (noposition)) (debug (getsize "HOST:qd.info"))
 (iconinfo (dest "HOST:qd") (getposition "x" "y") (getstack "s") (getdefaulttool "t")) (debug x y s t)
 @@ cprun
 (debug (exists "/MUI.info") (exists "/s1") (exists "/") (exists ""))

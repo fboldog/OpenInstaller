@@ -1,0 +1,118 @@
+@@ choice
+1
+@@ options
+1
+@@ bool
+0 
+1 
+1
+@@ number
+37
+@@ string
+he way
+@@ help-keeps-input
+heyXY
+@@ dir-parent
+SYS:Prefs
+@@ file
+HOST:s1
+@@ file-missing
+SYS:C/AddBuffers
+@@ copylist
+Ed-startup 
+PCD 
+Shell-Startup 
+SPat 
+Startup-Sequence
+@@ askuser
+RAM: 8
+@@ disk
+x
+@@ welcome
+2 0
+@@ many
+18
+@@ choice-click
+2
+@@ choice-hidden
+3
+@@ options-click
+6
+@@ options-all
+7
+@@ dir-enter
+SYS:Prefs/Presets
+@@ dir-drives
+HOST:
+@@ dir-typed
+SYS:Prefs/Presets
+@@ dir-new
+RAM:new/deep 2 1
+@@ dir-new-cancel
+RAM: 0
+@@ dir-create
+RAM:zz 2
+@@ dir-nearest
+SYS:Prefs
+@@ dir-newpath
+SYS:Prefs/no/such 0
+@@ dir-disk
+HOST:
+@@ back
+went back 
+r 0
+@@ back-retrace
+2 2 1
+@@ skip
+<NIL> 
+0
+@@ copylib-confirm
+<NIL> 1 
+<NIL> 0
+@@ makedir-confirm
+2 0
+@@ startup
+[out2]
+;BEGIN Foo
+echo foo
+;END Foo
+@@ askuser-no
+1
+@@ abort-no
+1
+@@ abort-yes
+cleanup
+@@ abort-close
+
+@@ abort-copy
+1 
+after
+@@ error
+cleanup 205
+@@ message-exit
+shown
+@@ disk-late
+1 1
+@@ welcome-pretend
+1 1 0
+[out2]
+(pretend) *** Installation of TestApp started, average mode
+(pretend) Created drawer "RAM:x".
+(pretend) Copied "HOST:s1" to "RAM:x".
+(pretend) *** Installation finished
+@@ welcome-novice-log
+0
+[out2]
+*** Installation of TestApp started, novice mode
+my line
+Created drawer "RAM:x".
+Copied "HOST:s1" to "RAM:x/s1".
+Deleted "RAM:x/s1".
+*** Installation finished
+@@ welcome-expert
+2 0
+@@ askuser-force-no
+1
+@@ askuser-delete
+1 
+0

@@ -107,6 +107,7 @@ b")
 @@ disk
 (debug (getdiskspace "NOVOL:") (getsize "HOST:nofile"))
 @@ early
+(run "SetDate C:List 01-Jan-90") (run "SetDate HOST:v1 01-Jan-95")
 (debug (earlier "C:List" "HOST:v1") (earlier "HOST:v1" "C:List"))
 @@ foreachret
 (debug (foreach "HOST:" "s1" (set zzz 9)))

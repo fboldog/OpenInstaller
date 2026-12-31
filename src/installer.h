@@ -43,7 +43,7 @@ enum { V_NIL, V_NUM, V_STR };
 
 /* Strings are immutable; they live in the script, in a symbol or in the
  * temporary pool (see tmpAlloc), never in memory the holder must free. */
-typedef struct { int t; LONG n; const char *s; } Value;
+typedef struct { int t; union { LONG n; const char *s; }; } Value;     /* n is 0 for V_NIL */
 
 /* ---- program tree ----------------------------------------------------- */
 
@@ -53,7 +53,7 @@ typedef struct PNode {
     struct PNode *next;
     LONG line;
     UBYTE type;                 /* N_xxx */
-    UBYTE hasTrace;             /* list directly contains a (trace) */
+    UBYTE hasTrace;             /* this or a later statement of the sequence is (trace) */
     union { LONG num; char *str; struct Symbol *sym; struct PNode *kids; } u;
 } PNode;
 enum { N_NUM, N_STR, N_SYM, N_LIST };
@@ -141,7 +141,7 @@ char *tmpStrN(const char *s, LONG n);
 char *tfmt(const char *fmt, ...);           /* %s %ld %lx %lc, temporary */
 char *formatLongs(const char *fmt, const LONG *args, int n);
 void *tmpMark(void);
-void tmpFree(void *mark, const char *keep);
+const char *tmpFree(void *mark, const char *keep);  /* returns the new place of keep */
 void *xmalloc(ULONG size);                  /* permanent */
 char *xstrdup(const char *s);
 

@@ -3,9 +3,9 @@
 
 #define MAXDEPTH 400
 
-Value num(LONG n) { Value v; v.t = V_NUM; v.n = n; v.s = NULL; return v; }
-Value str(const char *s) { Value v; v.t = V_STR; v.n = 0; v.s = s; return v; }
-Value nil(void) { Value v; v.t = V_NIL; v.n = 0; v.s = NULL; return v; }
+Value num(LONG n) { Value v; v.t = V_NUM; v.n = n; return v; }
+Value str(const char *s) { Value v; v.t = V_STR; v.s = s; return v; }
+Value nil(void) { Value v; v.t = V_NIL; v.n = 0; return v; }
 
 LONG toNum(Value v)
 {
@@ -101,12 +101,23 @@ BOOL needConfirm(Args *a)
 /* ---- evaluation -------------------------------------------------------- */
 
 static void collect(PNode *kids, Args *a);
+static inline BOOL collectArg(PNode *k, Args *a, Value *v);
 static BOOL isTrace(PNode *n);
 static Value fnIf(PNode *k, int id);
 static Value fnSelect(PNode *k, int id);
 static Value fnLoop(PNode *k, int until);
 
-static void checkStack(void)
+/* The value of a constant or variable. */
+static inline void atom(PNode *n, Value *v)
+{
+    if (n->type == N_SYM) {
+        *v = n->u.sym->v;
+        if (v->t == V_STR) v->s = tmpStr(v->s); /* the symbol may change meanwhile */
+    } else if (n->type == N_NUM) { v->t = V_NUM; v->n = n->u.num; }
+    else { v->t = V_STR; v->s = n->u.str; }
+}
+
+static inline void checkStack(void)
 {
     volatile UBYTE here;
     if (&here < G.stackLow) fail(E_SCRIPT, "%s", S(MSG_ERR_DEEP));
@@ -130,22 +141,21 @@ static void addParam(Args *a, PNode *h)
     *tail = p;
 }
 
-/* Evaluate one argument of a statement.  TRUE if it has a value, FALSE if it
+/* Evaluate one argument of a statement, a list.  TRUE if it has a value, FALSE if it
  * was a parameter.  Parameters may also be chosen by code, as in
  *   (askbool (if expert (prompt "...") (prompt "...")) (help "..."))      */
-static BOOL collectOne(PNode *k, Args *a, Value *v)
+static BOOL collectList(PNode *k, Args *a, Value *v)
 {
     PNode *h, *t;
     const Builtin *b;
 
-    *v = nil();
     checkStack();
-    if (k->type != N_LIST) { *v = eval(k); return TRUE; }
+    *v = nil();
     h = k->u.kids;
     if (h->type == N_LIST) {                    /* a block of statements */
         BOOL value = TRUE;
-        for (t = h; t; t = t->next) if (isTrace(t)) { *v = eval(k); return TRUE; }
-        for (t = h; t; t = t->next) value = collectOne(t, a, v);
+        if (h->hasTrace) { *v = eval(k); return TRUE; }
+        for (t = h; t; t = t->next) value = collectArg(t, a, v);
         return value;
     }
     b = h->type == N_SYM && !h->u.sym->proc ? h->u.sym->fn : NULL;
@@ -153,21 +163,21 @@ static BOOL collectOne(PNode *k, Args *a, Value *v)
         G.line = k->line;
         t = h->next->next;
         if (!isTrue(eval(h->next)) && t) t = t->next;
-        return t ? collectOne(t, a, v) : TRUE;
+        return t ? collectArg(t, a, v) : TRUE;
     }
     if (b && b->special == fnSelect && h->next) {
         LONG n;
         G.line = k->line;
         n = toNum(eval(h->next));
         for (t = h->next->next; t && n > 0; t = t->next) n--;
-        if (t && n == 0) return collectOne(t, a, v);
+        if (t && n == 0) return collectArg(t, a, v);
         fail(E_ARGS, "%s", S(MSG_ERR_SELECT));
     }
     if (b && b->special == fnLoop && h->next) {
         for (;;) {
             Value x;
             if (!b->id && !isTrue(eval(h->next))) return TRUE;
-            for (t = h->next->next; t; t = t->next) collectOne(t, a, &x);
+            for (t = h->next->next; t; t = t->next) collectArg(t, a, &x);
             if (b->id && isTrue(eval(h->next))) return TRUE;
             guiPoll();
         }
@@ -177,16 +187,26 @@ static BOOL collectOne(PNode *k, Args *a, Value *v)
     return TRUE;
 }
 
+/* The same for anything.  Most arguments are constants and variables, and
+ * this is where scripts spend their time. */
+static inline BOOL collectArg(PNode *k, Args *a, Value *v)
+{
+    if (k->type == N_LIST) return collectList(k, a, v);
+    atom(k, v);
+    return TRUE;
+}
+
 static void collect(PNode *kids, Args *a)
 {
     PNode *k;
-    int n = 0;
+    Value *v;
+    ULONG size = sizeof(Value);
     a->params = NULL;
-    for (k = kids; k; k = k->next) n++;
-    a->v = tmpAlloc((n + 1) * sizeof(Value));
-    a->n = 0;
+    for (k = kids; k; k = k->next) size += sizeof(Value);
+    a->v = v = tmpAlloc(size);
     for (k = kids; k; k = k->next)
-        if (collectOne(k, a, &a->v[a->n])) a->n++;
+        if (collectArg(k, a, v)) v++;
+    a->n = v - a->v;
 }
 
 static Value callProc(PNode *def, PNode *kids)
@@ -251,20 +271,14 @@ Value eval(PNode *n)
 {
     Value v;
     void *mark;
-    switch (n->type) {
-    case N_NUM: return num(n->u.num);
-    case N_STR: return str(n->u.str);
-    case N_SYM:
-        v = n->u.sym->v;
-        if (v.t == V_STR) v.s = tmpStr(v.s);    /* the symbol may change meanwhile */
-        return v;
-    }
+    if (n->type != N_LIST) { atom(n, &v); return v; }
     if (++G.depth > MAXDEPTH) fail(E_SCRIPT, "%s", S(MSG_ERR_DEEP));
     checkStack();
     G.line = n->line;
     mark = tmpMark();
     v = call(n);
-    tmpFree(mark, v.t == V_STR ? v.s : NULL);
+    if (v.t == V_STR) v.s = tmpFree(mark, v.s);
+    else tmpFree(mark, NULL);
     G.depth--;
     return v;
 }
@@ -339,9 +353,7 @@ static Value evalSeqTrace(PNode *n, BOOL hasTrace)
 
 Value evalSeq(PNode *n)
 {
-    PNode *k;
-    for (k = n; k; k = k->next) if (isTrace(k)) return evalSeqTrace(n, TRUE);
-    return evalSeqTrace(n, FALSE);
+    return evalSeqTrace(n, n && n->hasTrace);
 }
 
 static Value fnTrace(PNode *kids, int id) { return nil(); }

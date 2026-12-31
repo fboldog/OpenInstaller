@@ -133,6 +133,16 @@ static BOOL lexNumber(const char *t, LONG *out)
     return TRUE;
 }
 
+/* Append k to the list starting at *first; *tail is its end. */
+static PNode **append(PNode **first, PNode **tail, PNode *k)
+{
+    PNode *n;
+    *tail = k;
+    if (k->type == N_LIST && k->u.kids->type == N_SYM && !stricmpLatin(k->u.kids->u.sym->name, "trace"))
+        for (n = *first; n; n = n->next) n->hasTrace = TRUE;
+    return &k->next;
+}
+
 static PNode *parseItem(int depth)
 {
     PNode *n;
@@ -149,10 +159,7 @@ static PNode *parseItem(int depth)
             if (!*src) syntax(at, S(MSG_ERR_PAREN));
             if (*src == ')') { src++; break; }
             k = parseItem(depth + 1);
-            *tail = k;
-            tail = &k->next;
-            if (k->type == N_LIST && k->u.kids && k->u.kids->type == N_SYM &&
-                !stricmpLatin(k->u.kids->u.sym->name, "trace")) n->hasTrace = TRUE;
+            tail = append(&n->u.kids, tail, k);
         }
         if (!n->u.kids) syntax(at, S(MSG_ERR_EMPTY));
         if (n->u.kids->type == N_NUM) syntax(at, S(MSG_ERR_INTFIRST));
@@ -207,9 +214,7 @@ PNode *parseScript(char *text, LONG len)
         if (*src == ')') syntax(line, S(MSG_ERR_PAREN));
         if (*src != '(') syntax(line, S(MSG_ERR_CLAUSE));
         n = parseItem(0);
-        *tail = n;
-        tail = &n->next;
-        if (n->u.kids->type == N_SYM && !stricmpLatin(n->u.kids->u.sym->name, "trace")) root->hasTrace = TRUE;
+        tail = append(&root->u.kids, tail, n);
     }
     return root;
 }

@@ -885,7 +885,9 @@ BOOL guiWantAbort(void)
     struct IntuiMessage *m;
     BOOL ask = (SetSignal(0, SIGBREAKF_CTRL_C) & SIGBREAKF_CTRL_C) != 0, was = prog.on;
     if (!win) return ask;
-    while ((m = GT_GetIMsg(win->UserPort))) {
+    /* called for every pass of a loop: look before asking gadtools */
+    while (win->UserPort->mp_MsgList.lh_TailPred != (struct Node *)&win->UserPort->mp_MsgList &&
+           (m = GT_GetIMsg(win->UserPort))) {
         ULONG cl = m->Class;
         UWORD code = m->Code;
         struct Gadget *g = m->IAddress;

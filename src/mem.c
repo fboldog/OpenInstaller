@@ -2,33 +2,76 @@
  * SPDX-License-Identifier: MIT */
 #include "installer.h"
 
-typedef struct Tmp { struct Tmp *next; ULONG size; } Tmp;
-static Tmp *pool;
+/* The pool is a stack: memory is taken from the top of the current chunk, and
+ * a mark is the position of the top.  Chunks that become empty are freed, but
+ * one is kept so that a loop does not allocate it again and again. */
+typedef struct Chunk { struct Chunk *prev; char *end; } Chunk;
+#define CHUNK 4096
+#define DATA(c) ((char *)((c) + 1))
+static Chunk *cur, *spare;
+static char *top;
+
+static void dropChunk(Chunk *c)
+{
+    if (!spare && c->end - DATA(c) == CHUNK) spare = c;
+    else free(c);
+}
+
+static void newChunk(ULONG size)
+{
+    Chunk *c = NULL;
+    if (size <= CHUNK) {
+        if ((c = spare)) spare = NULL;
+        else if ((c = malloc(sizeof(Chunk) + CHUNK))) c->end = DATA(c) + CHUNK;
+    }
+    if (!c) {                                   /* large, or memory is low */
+        if (!(c = malloc(sizeof(Chunk) + size))) fail(E_MEM, "%s", S(MSG_NOMEM));
+        c->end = DATA(c) + size;
+    }
+    c->prev = cur;
+    cur = c;
+    top = DATA(c);
+}
 
 void *tmpAlloc(ULONG size)
 {
-    Tmp *t = malloc(sizeof(Tmp) + size);
-    if (!t) fail(E_MEM, "%s", S(MSG_NOMEM));
-    t->size = size;
-    t->next = pool;
-    pool = t;
-    return t + 1;
+    char *p;
+    size = (size + 3) & ~3;
+    if (!cur || size > (ULONG)(cur->end - top)) newChunk(size);
+    p = top;
+    top += size;
+    return p;
 }
 
-void *tmpMark(void) { return pool; }
+void *tmpMark(void) { return top; }
 
-/* Release everything allocated since mark, except the block holding keep. */
-void tmpFree(void *mark, const char *keep)
+#define INSIDE(p, c) ((char *)(p) >= DATA(c) && (char *)(p) <= (c)->end)
+
+/* Release everything allocated since mark.  If the string keep is part of
+ * that it survives, but moves: use the returned address. */
+const char *tmpFree(void *mark, const char *keep)
 {
-    Tmp *t = pool, *n, *kept = NULL;
-    while (t && t != mark) {
-        n = t->next;
-        if (keep && keep >= (char *)(t + 1) && keep < (char *)(t + 1) + t->size) kept = t;
-        else free(t);
-        t = n;
+    Chunk *c, *kept = NULL;
+    ULONG len;
+    while ((c = cur) && !INSIDE(mark, c)) {
+        cur = c->prev;
+        if (keep && INSIDE(keep, c)) kept = c;
+        else dropChunk(c);
     }
-    pool = mark;
-    if (kept) { kept->next = pool; pool = kept; }
+    top = mark;
+    if (!keep || (!kept && (!cur || !INSIDE(keep, cur) || keep < top))) return keep;
+    len = strlen(keep) + 1;
+    if (kept && (!cur || len + 3 > (ULONG)(cur->end - top))) {
+        kept->prev = cur;                       /* no room below, stay in this chunk */
+        cur = kept;
+        top = DATA(kept);
+        kept = NULL;
+    }
+    mark = top;
+    memmove(mark, keep, len);
+    top += (len + 3) & ~3;
+    if (kept) dropChunk(kept);
+    return mark;
 }
 
 char *tmpStrN(const char *s, LONG n)

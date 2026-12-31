@@ -242,6 +242,13 @@ char *readFile(const char *name, LONG *len);    /* AllocVec'ed or NULL */
 int dirCompare(const char *a, const char *b);
 void askNewDrawer(char *path);
 
+/* Replacing a file so that the old one survives a failure: write to what
+ * swapOpen() returns, close it and tell swapEnd() whether that went well.
+ * swapEnd() must also be called if swapOpen() returned 0. */
+typedef struct { BPTR dir, old; LONG prot; const char *name; BOOL made; char real[108], note[80]; } Swap;
+BPTR swapOpen(Swap *s, const char *to, LONG size);
+BOOL swapEnd(Swap *s, BOOL ok);             /* FALSE leaves IoErr() set */
+
 /* ---- main.c ----------------------------------------------------------- */
 void doWelcome(const char *text);
 

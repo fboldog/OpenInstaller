@@ -14,14 +14,16 @@ char *readFile(const char *name, LONG *len)
     BPTR f = Open((STRPTR)name, MODE_OLDFILE);
     LONG n;
     char *b = NULL;
+    LONG io = 0;
     if (!f) return NULL;
     Seek(f, 0, OFFSET_END);
     n = Seek(f, 0, OFFSET_BEGINNING);
     if (n >= 0 && (b = AllocVec(n + 1, MEMF_ANY))) {
-        if (Read(f, b, n) != n) { FreeVec(b); b = NULL; }
+        if (Read(f, b, n) != n) { io = IoErr(); FreeVec(b); b = NULL; }
         else { b[n] = 0; if (len) *len = n; }
-    } else if (n >= 0) SetIoErr(ERROR_NO_FREE_STORE);
+    } else io = n >= 0 ? ERROR_NO_FREE_STORE : IoErr();
     Close(f);
+    if (!b) SetIoErr(io);
     return b;
 }
 
@@ -31,7 +33,7 @@ static char *tmpRead(const char *name, LONG *len)
     LONG n;
     char *b = readFile(name, &n), *t;
     if (!b) return NULL;
-    if (!(t = malloc(1))) { FreeVec(b); return NULL; }
+    if (!(t = malloc(n + 64))) { FreeVec(b); SetIoErr(ERROR_NO_FREE_STORE); return NULL; }
     free(t);
     t = tmpStrN(b, n);
     FreeVec(b);
@@ -39,33 +41,20 @@ static char *tmpRead(const char *name, LONG *len)
     return t;
 }
 
-/* Replace a file without ever leaving a half written one behind. */
+/* Replace a file by the concatenation of a, b and c. */
 static BOOL replaceFile(const char *name, const char *a, LONG na, const char *b, const char *c)
 {
-    const char *tmp = tfmt("%s.new", name), *old = tfmt("%s.bak", name);
+    Swap s;
     LONG nb = strlen(b), nc = strlen(c), io;
-    BPTR f = Open((STRPTR)tmp, MODE_NEWFILE);
-    BOOL ok, had;
-    if (!f) return FALSE;
+    BPTR f;
+    BOOL ok;
+    SetProtection((STRPTR)name, 0);
+    if (!(f = swapOpen(&s, name, na + nb + nc))) return swapEnd(&s, FALSE);
     ok = Write(f, (APTR)a, na) == na && Write(f, (APTR)b, nb) == nb && Write(f, (APTR)c, nc) == nc;
     io = IoErr();
     if (!Close(f)) { ok = FALSE; io = IoErr(); }
-    if (ok) {
-        had = pathType(name) == 1;
-        if (had) {
-            SetProtection((STRPTR)old, 0);
-            DeleteFile((STRPTR)old);
-            ok = Rename((STRPTR)name, (STRPTR)old) != 0;
-        }
-        if (ok && !Rename((STRPTR)tmp, (STRPTR)name)) {
-            io = IoErr();
-            if (had) Rename((STRPTR)old, (STRPTR)name);
-            ok = FALSE;
-        } else if (!ok) io = IoErr();
-        if (ok && had) DeleteFile((STRPTR)old);
-    }
-    if (!ok) { DeleteFile((STRPTR)tmp); SetIoErr(io); }
-    return ok;
+    SetIoErr(io);
+    return swapEnd(&s, ok);
 }
 
 /* ---- startup ----------------------------------------------------------------- */
@@ -282,33 +271,39 @@ static Value fnIconinfo(Args *a, int id)
 static Value fnTextfile(Args *a, int id)
 {
     const char *dest = paramStr(a, P_DEST);
+    struct { const char *s; LONG len; } *part;
     Param *p;
+    Swap s;
     BPTR f;
-    LONG io = 0;
+    LONG io, size = 0;
+    int i, k = 0, n = 0;
+    BOOL ok = TRUE;
     if (!dest) fail(E_ARGS, S(MSG_ERR_MISSING), a->name, "dest");
     if (!confirmed(a, tfmt(S(MSG_TEXT_CONFIRM), dest))) return nil();
     logf_(S(MSG_LOG_TEXT), dest);
     if (pretending(a)) return nil();
-    if (!(f = Open((STRPTR)dest, MODE_NEWFILE))) failDos(S(MSG_ERR_OPEN), dest);
-    for (p = a->params; p && !io; p = p->next) {
-        LONG n = 0, i;
-        if (p->id == P_APPEND) {
-            for (i = 0; i < p->n && !io; i++) {
-                const char *t = toStr(p->v[i]);
-                n = strlen(t);
-                if (Write(f, (APTR)t, n) != n) io = IoErr();
+    /* read everything first, the old file itself may be included */
+    for (p = a->params; p; p = p->next)
+        if (p->id == P_APPEND || p->id == P_INCLUDE) n += p->n;
+    part = tmpAlloc((n + 1) * sizeof(*part));
+    for (p = a->params; p; p = p->next)
+        for (i = 0; i < p->n; i++) {
+            const char *t = toStr(p->v[i]);
+            if (p->id == P_APPEND) part[k].len = strlen(t);
+            else if (p->id != P_INCLUDE) break;
+            else if (!(t = tmpRead(t, &part[k].len))) {     /* documented: missing files are ignored */
+                if (IoErr() == ERROR_NO_FREE_STORE) fail(E_MEM, "%s", S(MSG_NOMEM));
+                continue;
             }
-        } else if (p->id == P_INCLUDE) {
-            for (i = 0; i < p->n && !io; i++) {
-                char *t = readFile(toStr(p->v[i]), &n);
-                if (!t) continue;               /* documented: missing files are ignored */
-                if (Write(f, t, n) != n) io = IoErr();
-                FreeVec(t);
-            }
+            part[k].s = t;
+            size += part[k++].len;
         }
-    }
-    if (!Close(f) && !io) io = IoErr();
-    if (io) { SetIoErr(io); failDos(S(MSG_ERR_WRITE), dest); }
+    if (!(f = swapOpen(&s, dest, size))) { swapEnd(&s, FALSE); failDos(S(MSG_ERR_OPEN), dest); }
+    for (i = 0; i < k && ok; i++) ok = Write(f, (APTR)part[i].s, part[i].len) == part[i].len;
+    io = IoErr();
+    if (!Close(f) && ok) { ok = FALSE; io = IoErr(); }
+    SetIoErr(io);
+    if (!swapEnd(&s, ok)) failDos(S(MSG_ERR_WRITE), dest);
     return nil();
 }
 

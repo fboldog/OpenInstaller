@@ -129,7 +129,90 @@ static int unprotect(const char *name, int opts)
 
 static struct { ULONG done, total; BOOL gauge; } job;
 
-enum { C_OK, C_ERROR, C_PROTECTED, C_SKIPPED };
+enum { C_OK, C_ERROR, C_PROTECTED, C_SKIPPED, C_ABORTED };
+
+/* An existing file is not touched until its successor is complete.  That is
+ * written next to it; the drawer is made current instead of using its path,
+ * because two volumes may have the same name. */
+#define SWAPNAME "OInstall.tmp"
+
+/* Must the new file overwrite the old one, as there is no room for both?  Not
+ * if it does not fit even then: the user may make room or keep the old one. */
+static BOOL inPlace(BPTR lock, ULONG old, ULONG size)
+{
+    struct InfoData *in = AllocDosObject(DOS_FIB, NULL);    /* aligned, large enough */
+    ULONG room = 0, need = size + size / 64 + 2048;
+    if (!in) return FALSE;
+    if (Info(lock, in) && in->id_NumBlocks > in->id_NumBlocksUsed) {
+        room = in->id_NumBlocks - in->id_NumBlocksUsed;
+        room = room > 0x7fffffff / in->id_BytesPerBlock ? 0x7fffffff : room * in->id_BytesPerBlock;
+    }
+    FreeDosObject(DOS_FIB, in);
+    return room < need && (size <= old || room + old >= need);
+}
+
+BPTR swapOpen(Swap *s, const char *to, LONG size)
+{
+    struct FileInfoBlock *fib = AllocDosObject(DOS_FIB, NULL);
+    BPTR l = Lock((STRPTR)to, SHARED_LOCK), out;
+    s->dir = 0;
+    s->name = to;
+    /* links are written to directly, or they would be replaced by a file */
+    if (l && fib && Examine(l, fib) && fib->fib_DirEntryType == ST_FILE &&
+        !inPlace(l, fib->fib_Size, size) && (s->dir = ParentDir(l))) {
+        strcpy(s->real, fib->fib_FileName);
+        strcpy(s->note, fib->fib_Comment);
+        s->prot = fib->fib_Protection;
+        s->old = CurrentDir(s->dir);
+        s->name = SWAPNAME;
+    }
+    if (l) UnLock(l);
+    if (fib) FreeDosObject(DOS_FIB, fib);
+    out = Open((STRPTR)s->name, MODE_NEWFILE);
+    s->made = out != 0;                         /* never delete anything else */
+    return out;
+}
+
+BOOL swapEnd(Swap *s, BOOL ok)
+{
+    LONG io = IoErr();
+    if (ok && s->dir) {
+        if (!DeleteFile(s->real)) { ok = FALSE; io = IoErr(); }
+        else if (!Rename((STRPTR)s->name, s->real)) {   /* keep the new file at least */
+            io = IoErr();
+            s->made = FALSE;
+            ok = FALSE;
+        } else {                                /* as if it had been overwritten */
+            if (*s->note) SetComment(s->real, s->note);
+            SetProtection(s->real, s->prot & ~FIBF_ARCHIVE);
+        }
+    }
+    if (!ok && s->made) DeleteFile((STRPTR)s->name);
+    if (s->dir) UnLock(CurrentDir(s->old));
+    s->dir = 0;
+    if (!ok) SetIoErr(io);
+    return ok;
+}
+
+/* Write the rest of a file.  C_OK, C_ERROR with IoErr() set, or C_ABORTED. */
+static int copyBytes(BPTR in, BPTR out, char *buf, LONG bs)
+{
+    LONG n, io = 0;
+    int r = C_ERROR;
+    if (!out) return C_ERROR;
+    for (;;) {
+        n = Read(in, buf, bs);
+        if (n < 0) { io = IoErr(); break; }
+        if (!n) { r = C_OK; break; }
+        if (Write(out, buf, n) != n) { io = IoErr(); break; }
+        job.done += n;
+        if (job.gauge) guiProgress(NULL, job.done, job.total);
+        if (guiWantAbort()) { r = C_ABORTED; break; }
+    }
+    if (!Close(out) && r == C_OK) { r = C_ERROR; io = IoErr(); }
+    SetIoErr(io);
+    return r;
+}
 
 /* Copy one file in CLONE mode.  Errors are returned, never thrown, while
  * files are open; the user can still abort between blocks. */
@@ -137,11 +220,10 @@ static int copyFile(const char *from, const char *to, int opts)
 {
     enum { BUF = 32768 };
     struct FileInfoBlock *fib = NULL;
-    BPTR in = 0, out = 0;
+    BPTR in = 0;
     char *buf;
-    LONG n, io = 0, bs = BUF;
+    LONG io, bs = BUF;
     int r = C_ERROR;
-    BOOL aborted = FALSE;
 
     switch (unprotect(to, opts)) {
     case 0: SetIoErr(ERROR_DELETE_PROTECTED); return C_PROTECTED;
@@ -152,30 +234,25 @@ static int copyFile(const char *from, const char *to, int opts)
         return C_ERROR;
     }
     if (job.gauge) guiProgress(to, job.done, job.total);
-    if ((fib = AllocDosObject(DOS_FIB, NULL)) && (in = Open((STRPTR)from, MODE_OLDFILE)) &&
-        ExamineFH(in, fib) && (out = Open((STRPTR)to, MODE_NEWFILE))) {
-        for (;;) {
-            n = Read(in, buf, bs);
-            if (n < 0) { io = IoErr(); break; }
-            if (!n) { r = C_OK; break; }
-            if (Write(out, buf, n) != n) { io = IoErr(); break; }
-            job.done += n;
-            if (job.gauge) guiProgress(NULL, job.done, job.total);
-            if (guiWantAbort()) { aborted = TRUE; break; }
-        }
-    } else io = IoErr();
-    if (in) Close(in);
-    if (out) {
-        if (!Close(out) && r == C_OK) { r = C_ERROR; io = IoErr(); }
+    if ((fib = AllocDosObject(DOS_FIB, NULL)) && (in = Open((STRPTR)from, MODE_OLDFILE)) && ExamineFH(in, fib)) {
+        Swap s;
+        r = copyBytes(in, swapOpen(&s, to, fib->fib_Size), buf, bs);
+        io = IoErr();
+        Close(in);                              /* it may be the old file itself */
+        in = 0;
+        SetIoErr(io);
+        if (!swapEnd(&s, r == C_OK) && r == C_OK) r = C_ERROR;
+        io = IoErr();
         if (r == C_OK) {
             SetFileDate((STRPTR)to, &fib->fib_Date);
             if (fib->fib_Comment[0]) SetComment((STRPTR)to, fib->fib_Comment);
             SetProtection((STRPTR)to, fib->fib_Protection & ~FIBF_ARCHIVE);
-        } else DeleteFile((STRPTR)to);          /* no truncated files */
-    }
+        }
+    } else io = IoErr();
+    if (in) Close(in);
     if (fib) FreeDosObject(DOS_FIB, fib);
     FreeVec(buf);
-    if (aborted) fail(E_ABORT, "%s", S(MSG_ERR_ABORTED));
+    if (r == C_ABORTED) fail(E_ABORT, "%s", S(MSG_ERR_ABORTED));
     if (r == C_OK) logf_(S(MSG_LOG_COPY), from, to);
     SetIoErr(io);
     return r;
@@ -259,12 +336,12 @@ static ULONG treeSize(const char *dir)
 static void copyTree(const char *from, const char *to, int opts, const char *who)
 {
     void *mark = tmpMark();
-    Item *i;
+    Item *i = readDir(from);                    /* first: "to" may be inside "from" */
     if (!makePath(to, FALSE)) {
         if (opts & O_NOFAIL) return;
         failDos(S(MSG_ERR_MKDIR), who, to);
     }
-    for (i = readDir(from); i; i = i->next) {
+    for (; i; i = i->next) {
         const char *f = tmpAddPart(from, i->name), *t = tmpAddPart(to, i->name);
         if (i->isDir) copyTree(f, t, opts, who);
         else copyOne(f, t, opts, who);
